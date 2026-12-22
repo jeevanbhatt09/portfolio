@@ -81,7 +81,7 @@ export default defineConfig(() => {
               fs.mkdirSync(routeDir, {recursive: true});
               const canonicalUrl = `${siteUrl}/${route}`;
               let routeHtml = fs.readFileSync(indexFile, 'utf8');
-              routeHtml = routeHtml.replace(/<title>[^<]*<\/title>/i, \`<title>\${escapeHtml(metadata.title)}</title>\`);
+              routeHtml = routeHtml.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(metadata.title)}</title>`);
               routeHtml = updateMeta(routeHtml, 'name', 'description', metadata.description);
               routeHtml = updateMeta(routeHtml, 'property', 'og:title', metadata.title);
               routeHtml = updateMeta(routeHtml, 'property', 'og:description', metadata.description);
