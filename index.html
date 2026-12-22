@@ -34,19 +34,29 @@
         "@graph": [
           {
             "@type": "WebSite",
+            "@id": "https://jeevan-bhatt.com.np/#website",
             "name": "Jeevan Bhatt",
             "url": "https://jeevan-bhatt.com.np/",
-            "description": "Personal portfolio showcasing web development, Android engineering, UI/UX design, and digital education projects."
+            "description": "Personal portfolio of Jeevan Bhatt, featuring software development, Android applications, UI/UX and graphic design, and educational technology projects.",
+            "publisher": {
+              "@id": "https://jeevan-bhatt.com.np/#person"
+            },
+            "inLanguage": "en"
           },
           {
             "@type": "Person",
+            "@id": "https://jeevan-bhatt.com.np/#person",
             "name": "Jeevan Bhatt",
             "url": "https://jeevan-bhatt.com.np/",
-            "jobTitle": "Developer, Designer & Digital Creator",
-            "description": "Creative thinker, software developer, educator, and founder of Novica Labs.",
+            "jobTitle": [
+              "Founder & CEO of Novica Labs",
+              "Software Developer",
+              "Designer",
+              "Educator"
+            ],
+            "description": "Jeevan Bhatt is a software developer, designer, educator, and Founder & CEO of Novica Labs.",
             "worksFor": {
-              "@type": "Organization",
-              "name": "Novica Labs"
+              "@id": "https://novicalabs.ai.studio/#organization"
             },
             "alumniOf": [
               {
@@ -67,8 +77,34 @@
               "UI/UX Design",
               "Graphic Design",
               "Video Editing",
-              "Education"
-            ]
+              "Educational Technology",
+              "Teaching"
+            ],
+            "mainEntityOfPage": {
+              "@id": "https://jeevan-bhatt.com.np/#webpage"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://novicalabs.ai.studio/#organization",
+            "name": "Novica Labs",
+            "url": "https://novicalabs.ai.studio/",
+            "founder": {
+              "@id": "https://jeevan-bhatt.com.np/#person"
+            }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://jeevan-bhatt.com.np/#webpage",
+            "url": "https://jeevan-bhatt.com.np/",
+            "name": "Jeevan Bhatt | Developer, Designer & Digital Creator",
+            "isPartOf": {
+              "@id": "https://jeevan-bhatt.com.np/#website"
+            },
+            "about": {
+              "@id": "https://jeevan-bhatt.com.np/#person"
+            },
+            "inLanguage": "en"
           }
         ]
       }
