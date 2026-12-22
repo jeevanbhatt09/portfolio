@@ -3,4 +3,16 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/login
 
+# Allow ChatGPT Search to discover public portfolio pages
+User-agent: OAI-SearchBot
+Allow: /
+
+# Allow user-requested page fetching by ChatGPT
+User-agent: ChatGPT-User
+Allow: /
+
+# Keep model-training crawler blocked
+User-agent: GPTBot
+Disallow: /
+
 Sitemap: https://jeevan-bhatt.com.np/sitemap.xml
