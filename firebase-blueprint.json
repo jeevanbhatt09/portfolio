@@ -1,0 +1,264 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Public portfolio owner profile information editable by admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "greeting": { "type": "string", "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "bio": { "type": "string", "maxLength": 4000 },
+        "availability": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "resumeUrl": { "type": "string", "maxLength": 1000 },
+        "resumeFilename": { "type": "string", "maxLength": 200 },
+        "professionalInterests": { "type": "string", "maxLength": 1500 },
+        "technicalBackground": { "type": "string", "maxLength": 1500 },
+        "creativeInterests": { "type": "string", "maxLength": 1500 },
+        "currentFocus": { "type": "string", "maxLength": 1500 },
+        "personalJourney": { "type": "string", "maxLength": 2000 },
+        "languages": { "type": "array", "description": "Spoken or working languages (up to 10)" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "tagline", "summary", "bio"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project entry with details and gallery images.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "shortDescription": { "type": "string", "maxLength": 400 },
+        "overview": { "type": "string", "maxLength": 3000 },
+        "objectives": { "type": "string", "maxLength": 2000 },
+        "contribution": { "type": "string", "maxLength": 2000 },
+        "challenges": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "galleryUrls": { "type": "array", "description": "Up to 12 screenshot URLs" },
+        "techStack": { "type": "array", "description": "Up to 20 technology labels" },
+        "features": { "type": "array", "description": "Up to 15 feature bullets" },
+        "liveUrl": { "type": "string", "maxLength": 500 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "displayDate": { "type": "string", "maxLength": 40 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "shortDescription", "category", "featured"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Categorized portfolio skill card.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Development", "Design", "Video and Content", "Professional"] },
+        "icon": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 300 },
+        "proficiency": { "type": "string", "maxLength": 40 },
+        "proficiencyLevel": { "type": "number" },
+        "experienceYears": { "type": "number" },
+        "order": { "type": "number" }
+      },
+      "required": ["name", "category", "description"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Work or project experience entry for the timeline.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "period": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "highlights": { "type": "array", "description": "Up to 10 highlight items" },
+        "order": { "type": "number" }
+      },
+      "required": ["role", "organization", "description"]
+    },
+    "Education": {
+      "title": "Education",
+      "description": "Academic qualification entry.",
+      "type": "object",
+      "properties": {
+        "degree": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "institution": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "period": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "order": { "type": "number" }
+      },
+      "required": ["degree", "institution"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Service offered by Jeevan Bhatt.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "icon": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 800 },
+        "deliverables": { "type": "array", "description": "Up to 8 deliverables" },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "description"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Real certificate or achievement entered via admin dashboard.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "issuer": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "date": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "credentialUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "issuer"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Contact form submission stored privately for admin review.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 4000 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "isRead"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global website settings, SEO fields, and social links.",
+      "type": "object",
+      "properties": {
+        "siteTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 300 },
+        "domain": { "type": "string", "maxLength": 120 },
+        "heroHeadline": { "type": "string", "maxLength": 120 },
+        "heroSubheadline": { "type": "string", "maxLength": 240 },
+        "contactCtaHeading": { "type": "string", "maxLength": 140 },
+        "contactCtaText": { "type": "string", "maxLength": 400 },
+        "githubUrl": { "type": "string", "maxLength": 400 },
+        "linkedinUrl": { "type": "string", "maxLength": 400 },
+        "instagramUrl": { "type": "string", "maxLength": 400 },
+        "youtubeUrl": { "type": "string", "maxLength": 400 },
+        "facebookUrl": { "type": "string", "maxLength": 400 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Blog post or technical article managed in the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[a-z0-9-]+$" },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 30000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "tags": { "type": "array", "description": "Up to 10 tags" },
+        "coverImageUrl": { "type": "string", "maxLength": 1000 },
+        "published": { "type": "boolean" },
+        "displayDate": { "type": "string", "maxLength": 40 },
+        "readTimeMinutes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "excerpt", "content", "category", "published"]
+    },
+    "Media": {
+      "title": "Media",
+      "description": "Compressed image asset uploaded by admin when Cloud Storage is unavailable.",
+      "type": "object",
+      "properties": {
+        "dataUrl": { "type": "string", "maxLength": 900000, "pattern": "^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$" },
+        "contentType": { "type": "string", "enum": ["image/jpeg", "image/webp", "image/png"] },
+        "folder": { "type": "string", "enum": ["profile", "projects", "certificates", "blog"] },
+        "filename": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "size": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dataUrl", "contentType", "folder", "filename", "size", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Authenticated user account metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/profile/{docId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Public profile document (typically 'main')."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects collection."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Categorized skills collection."
+    },
+    "/experience/{experienceId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Experience timeline entries."
+    },
+    "/education/{educationId}": {
+      "schema": { "$ref": "#/entities/Education" },
+      "description": "Education timeline entries."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Services offered."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Certificates and achievements."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Blog articles and engineering notes (public read when published)."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/Media" },
+      "description": "Admin-uploaded compressed images (public get by ID, admin list/write/delete)."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Contact form submissions (admin read/write, public create)."
+    },
+    "/settings/{docId}": {
+      "schema": { "$ref": "#/entities/Settings" },
+      "description": "Global site settings (typically 'site')."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user records (owner or admin read)."
+    }
+  }
+}

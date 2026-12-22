@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'bhattjeevan09@gmail.com';
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*')
+        && request.resource.size < 8 * 1024 * 1024;
+    }
+
+    function isPdf() {
+      return request.resource.contentType == 'application/pdf'
+        && request.resource.size < 15 * 1024 * 1024;
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Public read, verified admin write for portfolio assets
+    match /profile/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && isImage();
+      allow delete: if isAdmin();
+    }
+
+    match /projects/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && isImage();
+      allow delete: if isAdmin();
+    }
+
+    match /certificates/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && isImage();
+      allow delete: if isAdmin();
+    }
+
+    match /resume/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && isPdf();
+      allow delete: if isAdmin();
+    }
+  }
+}

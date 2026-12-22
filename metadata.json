@@ -1,0 +1,6 @@
+{
+  "name": "Jeevan Bhatt Portfolio",
+  "description": "Personal portfolio and content management dashboard for Jeevan Bhatt — Developer, Designer, Educator, and Digital Creator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
