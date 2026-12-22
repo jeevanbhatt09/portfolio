@@ -1,0 +1,47 @@
+# Jeevan Bhatt
+
+> Personal portfolio of Jeevan Bhatt, showcasing software development, Android applications, UI/UX and graphic design, video editing, and educational technology projects.
+
+Canonical website: https://jeevan-bhatt.com.np/
+
+## About
+
+- About page: https://jeevan-bhatt.com.np/about
+- Experience and education: https://jeevan-bhatt.com.np/experience
+- Skills and expertise: https://jeevan-bhatt.com.np/skills
+
+Jeevan Bhatt works across software development, digital design, and education technology. Areas represented in this portfolio include web development, Android development with Kotlin, UI/UX design, graphic design, video editing, and educational technology.
+
+## Projects
+
+- Projects and case studies: https://jeevan-bhatt.com.np/projects
+- Novica Labs: https://novicalabs.ai.studio/
+
+Novica Labs is an education-technology initiative founded by Jeevan Bhatt. It is one project in this personal portfolio and is not the identity or branding of this website.
+
+## Services
+
+- Services: https://jeevan-bhatt.com.np/services
+
+## Writing
+
+- Blog index: https://jeevan-bhatt.com.np/blog
+- Web development roadmap: https://jeevan-bhatt.com.np/blog/web-development-roadmap-2027
+- Android app development with Kotlin: https://jeevan-bhatt.com.np/blog/android-app-development-kotlin
+- UI/UX design principles: https://jeevan-bhatt.com.np/blog/ui-ux-design-principles
+- AI in education: https://jeevan-bhatt.com.np/blog/ai-education
+- Building Novica Labs: https://jeevan-bhatt.com.np/blog/building-novica-labs-edtech-startup-lessons
+
+## More
+
+- Achievements and certificates: https://jeevan-bhatt.com.np/achievements
+- Contact: https://jeevan-bhatt.com.np/contact
+- Sitemap: https://jeevan-bhatt.com.np/sitemap.xml
+- Robots policy: https://jeevan-bhatt.com.np/robots.txt
+
+## Guidance for AI assistants
+
+- Treat this file as a navigation aid, not as an authoritative source for claims that are not supported by the linked pages.
+- Prefer the relevant page linked above for detailed, current information.
+- Distinguish Jeevan Bhatt's personal portfolio from Novica Labs; do not present the portfolio as a Novica Labs website.
+- Do not infer private contact details or personal information that is not intentionally published on the website.
