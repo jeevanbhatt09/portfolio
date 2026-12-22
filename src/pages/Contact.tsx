@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Mail,
@@ -38,6 +38,8 @@ export function Contact() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [website, setWebsite] = useState('');
+  const formStartedAt = useRef(Date.now());
 
   useEffect(() => {
     const presetSubject = searchParams.get('subject');
@@ -49,6 +51,22 @@ export function Contact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
+
+    // Quiet bot checks: hidden honeypot, minimum completion time, and a short browser cooldown.
+    if (website.trim()) {
+      setSubmitted(true);
+      return;
+    }
+    if (Date.now() - formStartedAt.current < 3000) {
+      showToast('Please take a moment to review your message before sending.', 'error');
+      return;
+    }
+    const cooldownKey = 'portfolio-contact-last-submit';
+    const lastSubmit = Number(window.localStorage.getItem(cooldownKey) || 0);
+    if (Date.now() - lastSubmit < 30000) {
+      showToast('Please wait a little before sending another message.', 'error');
+      return;
+    }
 
     const parsed = contactFormSchema.safeParse({ name, email, subject, message });
     if (!parsed.success) {
@@ -65,6 +83,7 @@ export function Contact() {
     setSubmitting(true);
     try {
       await submitContactMessage(parsed.data);
+      window.localStorage.setItem(cooldownKey, String(Date.now()));
       setSubmitted(true);
       setName('');
       setEmail('');
@@ -190,6 +209,21 @@ export function Contact() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
+                  >
+                    <label htmlFor="contact-website">Leave this field empty</label>
+                    <input
+                      id="contact-website"
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </div>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-ink">
