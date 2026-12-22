@@ -29,22 +29,70 @@ export default defineConfig(() => {
           // GitHub Pages cannot rewrite arbitrary React Router paths to
           // index.html. Generate a real index.html for each public route so
           // direct requests return HTTP 200 and React Router renders the page.
+          // Each route also gets its own crawlable title, description and canonical URL.
           const indexFile = path.join(distDir, 'index.html');
           if (fs.existsSync(indexFile)) {
-            const routes = [
-              'about',
-              'projects',
-              'blog',
-              'skills',
-              'experience',
-              'services',
-              'achievements',
-              'contact',
-            ];
-            for (const route of routes) {
+            const siteUrl = 'https://jeevan-bhatt.com.np';
+            const routeMetadata: Record<string, {title: string; description: string}> = {
+              about: {
+                title: 'About Me | Jeevan Bhatt',
+                description: 'Learn about Jeevan Bhatt, his background in software development, design, education, and his founder journey at Novica Labs.',
+              },
+              projects: {
+                title: 'Projects & Case Studies | Jeevan Bhatt',
+                description: 'Explore Jeevan Bhatt’s portfolio of web platforms, Android apps, educational technology, graphic design, and creative projects.',
+              },
+              blog: {
+                title: 'Blog & Articles | Jeevan Bhatt',
+                description: 'Read Jeevan Bhatt’s articles, engineering notes, and design lessons on web development, Android, education, and creative technology.',
+              },
+              skills: {
+                title: 'Skills & Expertise | Jeevan Bhatt',
+                description: 'Explore Jeevan Bhatt’s skills in software development, UI/UX and graphic design, video editing, content creation, and teaching.',
+              },
+              experience: {
+                title: 'Experience & Education | Jeevan Bhatt',
+                description: 'Explore Jeevan Bhatt’s experience in education, software projects, design, leadership at Novica Labs, and academic background.',
+              },
+              services: {
+                title: 'Services | Jeevan Bhatt',
+                description: 'Explore services offered by Jeevan Bhatt, including graphic design, web development, UI/UX design, video editing, and Android app development.',
+              },
+              achievements: {
+                title: 'Certificates & Achievements | Jeevan Bhatt',
+                description: 'View certificates, milestones, and professional achievements published by Jeevan Bhatt.',
+              },
+              contact: {
+                title: 'Contact Jeevan Bhatt | Projects & Collaboration',
+                description: 'Contact Jeevan Bhatt about web development, Android applications, UI/UX design, video editing, educational projects, and collaborations.',
+              },
+            };
+
+            const escapeHtml = (value: string) =>
+              value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const updateMeta = (html: string, attribute: 'name' | 'property', key: string, value: string) => {
+              const tag = `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`;
+              const pattern = new RegExp(`<meta\\s+[^>]*${attribute}=["']${key}["'][^>]*>`, 'i');
+              return pattern.test(html) ? html.replace(pattern, tag) : html.replace('</head>', `  ${tag}\\n</head>`);
+            };
+
+            for (const [route, metadata] of Object.entries(routeMetadata)) {
               const routeDir = path.join(distDir, route);
               fs.mkdirSync(routeDir, {recursive: true});
-              fs.copyFileSync(indexFile, path.join(routeDir, 'index.html'));
+              const canonicalUrl = `${siteUrl}/${route}`;
+              let routeHtml = fs.readFileSync(indexFile, 'utf8');
+              routeHtml = routeHtml.replace(/<title>[^<]*<\\/title>/i, `<title>${escapeHtml(metadata.title)}</title>`);
+              routeHtml = updateMeta(routeHtml, 'name', 'description', metadata.description);
+              routeHtml = updateMeta(routeHtml, 'property', 'og:title', metadata.title);
+              routeHtml = updateMeta(routeHtml, 'property', 'og:description', metadata.description);
+              routeHtml = updateMeta(routeHtml, 'property', 'og:url', canonicalUrl);
+              routeHtml = updateMeta(routeHtml, 'name', 'twitter:title', metadata.title);
+              routeHtml = updateMeta(routeHtml, 'name', 'twitter:description', metadata.description);
+              routeHtml = routeHtml.replace(
+                /<link\\s+rel=["']canonical["']\\s+href=["'][^"']*["']\\s*\\/>/i,
+                `<link rel="canonical" href="${canonicalUrl}" />`,
+              );
+              fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml);
             }
 
             // Keep a fallback document for any unlisted client-side route.
