@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { fetchAllPublicPortfolio } from '../firebase/firestore';
+import { fetchAllPublicPortfolio, fetchProfile } from '../firebase/firestore';
 import type {
   ProfileData,
   ProjectItem,
@@ -107,7 +107,18 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
 
   const loadData = useCallback(async () => {
     try {
-      // Skip blocking testConnection round-trip so Firestore data arrives in parallel immediately
+      // Load the hero profile independently so slower collection queries cannot delay the portrait.
+      fetchProfile()
+        .then((earlyProfile) => {
+          if (earlyProfile) {
+            setProfile({ ...INITIAL_PROFILE, ...earlyProfile });
+          }
+        })
+        .catch((error) => {
+          console.warn('Could not load the profile independently:', error);
+        });
+
+      // Load the remaining portfolio data in parallel.
       const data = await fetchAllPublicPortfolio();
       let synced = false;
 
