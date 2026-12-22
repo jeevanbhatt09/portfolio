@@ -36,7 +36,8 @@ I believe in continuous learning, experimentation, and building things that crea
   location: 'Nepal',
   email: 'bhattjeevan90@gmail.com',
   phone: '',
-  photoUrl: DEFAULT_IMAGES.portrait,
+  // Keep the hero portrait empty until the saved profile photo loads from Firestore.
+  photoUrl: '',
   resumeUrl: '',
   resumeFilename: '',
   professionalInterests:
