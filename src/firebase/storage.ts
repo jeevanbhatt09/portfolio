@@ -7,7 +7,7 @@ export type StorageFolder = 'profile' | 'projects' | 'certificates' | 'resume';
 
 // Cloudinary unsigned upload preset. The preset name is public by design;
 // security restrictions should be configured in the Cloudinary dashboard.
-const CLOUDINARY_CLOUD_NAME = 'mwxlcydo';
+const CLOUDINARY_CLOUD_NAME = 'mwxlcyd0';
 const CLOUDINARY_UPLOAD_PRESET = 'images';
 
 function safeFilename(original: string): string {
