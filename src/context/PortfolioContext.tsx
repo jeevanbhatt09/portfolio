@@ -144,7 +144,11 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       if (data.services.length > 0) synced = true;
 
       const nextAchievements = data.achievements;
-      const nextArticles = data.articles.length > 0 ? data.articles : INITIAL_ARTICLES;
+      // Keep code-shipped starter articles available alongside articles managed in the CMS.
+      // Prefer Firestore records when an article ID exists in both sources.
+      const firestoreArticleIds = new Set(data.articles.map((article) => article.id));
+      const starterArticles = INITIAL_ARTICLES.filter((article) => !firestoreArticleIds.has(article.id));
+      const nextArticles = [...data.articles, ...starterArticles];
       if (data.articles.length > 0) synced = true;
 
       setProfile(nextProfile);
