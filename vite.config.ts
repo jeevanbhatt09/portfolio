@@ -25,6 +25,15 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+
+          // GitHub Pages serves 404.html for unknown paths. Copying the SPA
+          // entry point here lets React Router render direct visits to routes
+          // such as /contact, /about, and /projects.
+          const indexFile = path.join(distDir, 'index.html');
+          const fallbackFile = path.join(distDir, '404.html');
+          if (fs.existsSync(indexFile)) {
+            fs.copyFileSync(indexFile, fallbackFile);
+          }
         },
       },
     ],
