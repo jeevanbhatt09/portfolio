@@ -30,8 +30,8 @@ function canvasToDataUrl(canvas: HTMLCanvasElement, mime: AllowedMime, quality: 
 }
 
 /**
- * Compresses any uploaded raster image to a crisp WebP/JPEG data URL guaranteed
- * to stay under Firestore's document size limit.
+ * Resizes and compresses uploaded raster images for fast delivery through Firestore.
+ * Keeps the resulting data URL below 400 KB where possible.
  */
 async function compressImageToDataUrl(file: File): Promise<{
   dataUrl: string;
@@ -41,25 +41,11 @@ async function compressImageToDataUrl(file: File): Promise<{
   const preferredMime: AllowedMime =
     file.type === 'image/png' ? 'image/webp' : file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
 
-  // Fast path: small already-compatible file can be stored directly
-  if (
-    ALLOWED_IMAGE_TYPES.includes(file.type as AllowedMime) &&
-    file.size <= 550_000
-  ) {
-    const direct = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(new Error('Failed to encode image.'));
-      reader.readAsDataURL(file);
-    });
-    if (direct.length <= MAX_DATA_URL_LENGTH) {
-      return { dataUrl: direct, contentType: file.type as AllowedMime };
-    }
-  }
-
   // Adaptive resize & quality loop for larger images
-  const edgeSteps = [1400, 1120, 880, 680];
-  const qualitySteps = [0.84, 0.72, 0.6];
+  // Hero portrait is displayed at roughly 560px tall, so larger uploads add
+  // transfer time without improving the visible result.
+  const edgeSteps = [1000, 800, 640];
+  const qualitySteps = [0.78, 0.68, 0.58];
 
   for (const maxEdge of edgeSteps) {
     const ratio = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
