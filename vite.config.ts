@@ -108,6 +108,38 @@ export default defineConfig(() => {
               routeHtml = updateMeta(routeHtml, 'property', 'og:url', canonicalUrl);
               routeHtml = updateMeta(routeHtml, 'name', 'twitter:title', metadata.title);
               routeHtml = updateMeta(routeHtml, 'name', 'twitter:description', metadata.description);
+
+              // Add Article structured data to individual blog post HTML so it is
+              // available to crawlers before the React application hydrates.
+              if (route.startsWith('blog/')) {
+                const articleSchema = {
+                  '@context': 'https://schema.org',
+                  '@type': 'Article',
+                  headline: metadata.title.replace(/ \\| Jeevan Bhatt$/, ''),
+                  description: metadata.description,
+                  author: {
+                    '@type': 'Person',
+                    '@id': `${siteUrl}/#person`,
+                    name: 'Jeevan Bhatt',
+                    url: `${siteUrl}/`,
+                  },
+                  publisher: {
+                    '@type': 'Person',
+                    '@id': `${siteUrl}/#person`,
+                    name: 'Jeevan Bhatt',
+                  },
+                  mainEntityOfPage: {
+                    '@type': 'WebPage',
+                    '@id': canonicalUrl,
+                  },
+                  datePublished: '2026-12-22',
+                  dateModified: '2026-12-22',
+                  inLanguage: 'en',
+                };
+                const articleScript = `<script type="application/ld+json">${JSON.stringify(articleSchema).replace(/</g, '\\\\u003c')}</script>`;
+                routeHtml = routeHtml.replace('</head>', `  ${articleScript}\\n</head>`);
+              }
+
               routeHtml = routeHtml.replace(
                 /<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/>/i,
                 `<link rel="canonical" href="${canonicalUrl}" />`,
