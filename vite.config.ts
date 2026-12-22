@@ -73,7 +73,7 @@ export default defineConfig(() => {
             const updateMeta = (html: string, attribute: 'name' | 'property', key: string, value: string) => {
               const tag = `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`;
               const pattern = new RegExp(`<meta\\s+[^>]*${attribute}=["']${key}["'][^>]*>`, 'i');
-              return pattern.test(html) ? html.replace(pattern, tag) : html.replace('</head>', `  ${tag}\\n</head>`);
+              return pattern.test(html) ? html.replace(pattern, tag) : html.replace('</head>', `  ${tag}\n</head>`);
             };
 
             for (const [route, metadata] of Object.entries(routeMetadata)) {
