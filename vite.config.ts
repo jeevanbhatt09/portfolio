@@ -46,6 +46,26 @@ export default defineConfig(() => {
                 title: 'Blog & Articles | Jeevan Bhatt',
                 description: 'Read Jeevan Bhatt’s articles, engineering notes, and design lessons on web development, Android, education, and creative technology.',
               },
+              'blog/web-development-roadmap-2027': {
+                title: 'How to Start Web Development in 2027 | Jeevan Bhatt',
+                description: 'A practical beginner roadmap covering HTML, CSS, JavaScript, Git, React, projects, and deployment.',
+              },
+              'blog/android-app-development-kotlin': {
+                title: 'Android App Development with Kotlin | Jeevan Bhatt',
+                description: 'A practical introduction to native Android development with Kotlin, app architecture, data, testing, and release preparation.',
+              },
+              'blog/ui-ux-design-principles': {
+                title: 'UI/UX Design Principles for Better Digital Products | Jeevan Bhatt',
+                description: 'Learn practical UI and UX principles covering hierarchy, consistency, feedback, accessibility, responsive design, and usability testing.',
+              },
+              'blog/ai-in-education-student-learning': {
+                title: 'How AI Is Transforming Education | Jeevan Bhatt',
+                description: 'Explore responsible ways AI can support explanations, practice, feedback, accessibility, and teacher workflows.',
+              },
+              'blog/building-novica-labs-edtech-startup-lessons': {
+                title: 'Building Novica Labs: Lessons from an EdTech Startup | Jeevan Bhatt',
+                description: 'Lessons from building an education technology initiative: student needs, useful content, web and mobile products, trust, and iteration.',
+              },
               skills: {
                 title: 'Skills & Expertise | Jeevan Bhatt',
                 description: 'Explore Jeevan Bhatt’s skills in software development, UI/UX and graphic design, video editing, content creation, and teaching.',
