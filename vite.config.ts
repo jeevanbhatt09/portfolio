@@ -81,7 +81,7 @@ export default defineConfig(() => {
               fs.mkdirSync(routeDir, {recursive: true});
               const canonicalUrl = `${siteUrl}/${route}`;
               let routeHtml = fs.readFileSync(indexFile, 'utf8');
-              routeHtml = routeHtml.replace(/<title>[^<]*<\\/title>/i, `<title>${escapeHtml(metadata.title)}</title>`);
+              routeHtml = routeHtml.replace(/<title>[^<]*<\/title>/i, \`<title>\${escapeHtml(metadata.title)}</title>\`);
               routeHtml = updateMeta(routeHtml, 'name', 'description', metadata.description);
               routeHtml = updateMeta(routeHtml, 'property', 'og:title', metadata.title);
               routeHtml = updateMeta(routeHtml, 'property', 'og:description', metadata.description);
@@ -89,7 +89,7 @@ export default defineConfig(() => {
               routeHtml = updateMeta(routeHtml, 'name', 'twitter:title', metadata.title);
               routeHtml = updateMeta(routeHtml, 'name', 'twitter:description', metadata.description);
               routeHtml = routeHtml.replace(
-                /<link\\s+rel=["']canonical["']\\s+href=["'][^"']*["']\\s*\\/>/i,
+                /<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/>/i,
                 `<link rel="canonical" href="${canonicalUrl}" />`,
               );
               fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml);
