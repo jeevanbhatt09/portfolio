@@ -26,13 +26,29 @@ export default defineConfig(() => {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
 
-          // GitHub Pages serves 404.html for unknown paths. Copying the SPA
-          // entry point here lets React Router render direct visits to routes
-          // such as /contact, /about, and /projects.
+          // GitHub Pages cannot rewrite arbitrary React Router paths to
+          // index.html. Generate a real index.html for each public route so
+          // direct requests return HTTP 200 and React Router renders the page.
           const indexFile = path.join(distDir, 'index.html');
-          const fallbackFile = path.join(distDir, '404.html');
           if (fs.existsSync(indexFile)) {
-            fs.copyFileSync(indexFile, fallbackFile);
+            const routes = [
+              'about',
+              'projects',
+              'blog',
+              'skills',
+              'experience',
+              'services',
+              'achievements',
+              'contact',
+            ];
+            for (const route of routes) {
+              const routeDir = path.join(distDir, route);
+              fs.mkdirSync(routeDir, {recursive: true});
+              fs.copyFileSync(indexFile, path.join(routeDir, 'index.html'));
+            }
+
+            // Keep a fallback document for any unlisted client-side route.
+            fs.copyFileSync(indexFile, path.join(distDir, '404.html'));
           }
         },
       },
