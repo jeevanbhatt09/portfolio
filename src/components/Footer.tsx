@@ -5,12 +5,12 @@ import { buildWhatsAppUrl, sanitizeUrl } from '../utils/urlHelpers';
 
 const FOOTER_LINKS = [
   { to: '/about', label: 'About' },
+  { to: '/services', label: 'Services' },
   { to: '/projects', label: 'Projects' },
-  { to: '/blog', label: 'Blog' },
   { to: '/skills', label: 'Skills' },
   { to: '/experience', label: 'Experience' },
-  { to: '/services', label: 'Services' },
   { to: '/achievements', label: 'Achievements' },
+  { to: '/blog', label: 'Blog' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -29,32 +29,36 @@ export function Footer() {
   const email = settings.email || profile.email;
 
   return (
-    <footer className="border-t border-hairline bg-surface">
-      <div className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
+    <footer className="border-t border-hairline bg-canvas">
+      <div className="mx-auto max-w-[1600px] px-5 py-16 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5">
             <Link
               to="/"
-              className="font-display text-xl font-bold tracking-tight text-ink"
+              className="font-display text-2xl font-black uppercase tracking-[-0.01em] text-ink"
             >
               {profile.name || 'Jeevan Bhatt'}
             </Link>
-            <p className="mt-2.5 max-w-xs text-sm leading-relaxed text-muted">
-              Developer, designer, and educator.
+            <p className="mt-2.5 max-w-xs text-sm font-light leading-relaxed text-muted">
+              Developer, designer, educator, and founder of Novica Labs.
             </p>
-            <p className="mt-3 text-xs text-muted">{settings.domain || 'jeevanbhatt.com.np'}</p>
+            <p className="mt-3 text-xs uppercase tracking-[0.12em] text-muted">
+              {settings.domain || 'jeevanbhatt.com.np'}
+            </p>
           </div>
 
           {/* Navigation Column */}
           <div className="md:col-span-4">
-            <h2 className="font-display text-sm font-semibold text-ink">Navigation</h2>
+            <h2 className="font-display text-xs font-medium uppercase tracking-[0.16em] text-ink">
+              Navigation
+            </h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
               {FOOTER_LINKS.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="text-sm text-muted transition-colors hover:text-ink"
+                    className="text-sm font-light text-muted transition-colors hover:text-ink"
                   >
                     {item.label}
                   </Link>
@@ -65,13 +69,15 @@ export function Footer() {
 
           {/* Connect Column */}
           <div className="md:col-span-3">
-            <h2 className="font-display text-sm font-semibold text-ink">Connect</h2>
+            <h2 className="font-display text-xs font-medium uppercase tracking-[0.16em] text-ink">
+              Connect
+            </h2>
             <div className="mt-4 flex flex-col gap-3">
               {email && (
                 <div className="space-y-2">
                   <a
                     href={`mailto:${email}`}
-                    className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+                    className="inline-flex items-center gap-2 text-sm font-light text-muted transition-colors hover:text-ink"
                   >
                     <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">{email}</span>
@@ -82,7 +88,7 @@ export function Footer() {
                         href={buildWhatsAppUrl(settings.whatsappNumber)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.06em] text-muted transition-colors hover:text-ink"
                       >
                         <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" aria-hidden="true" />
                         WhatsApp
@@ -100,7 +106,7 @@ export function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-hairline bg-card text-muted transition-colors hover:border-[#FFC928] hover:text-ink"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-ink/60 hover:text-ink"
                     >
                       <Icon className="h-4 w-4" />
                     </a>
@@ -111,11 +117,11 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-hairline pt-8 text-xs text-muted sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-hairline pt-8 text-xs font-light text-muted sm:flex-row sm:items-center">
           <p>
             &copy; {year} {profile.name || 'Jeevan Bhatt'}. All rights reserved.
           </p>
-          <p>{settings.domain || 'jeevanbhatt.com.np'}</p>
+          <p className="uppercase tracking-[0.1em]">{settings.domain || 'jeevanbhatt.com.np'}</p>
         </div>
       </div>
     </footer>

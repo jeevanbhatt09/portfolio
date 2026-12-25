@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Briefcase, GraduationCap } from 'lucide-react';
 import { SectionTitle } from '../components/SectionTitle';
+import { PageTransition, EDITORIAL_EASE } from '../components/PageTransition';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSEO } from '../hooks/useSEO';
 
@@ -14,7 +15,7 @@ export function Experience() {
   const { experience, education } = usePortfolio();
 
   return (
-    <div className="bg-canvas py-16 lg:py-24">
+    <PageTransition className="bg-canvas py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionTitle
           as="h1"
@@ -27,27 +28,35 @@ export function Experience() {
           {/* Experience Column */}
           <section className="lg:col-span-7">
             <div className="mb-8 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface text-accent-brand">
-                <Briefcase className="h-5 w-5" aria-hidden="true" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-surface text-ink">
+                <Briefcase className="h-4 w-4" aria-hidden="true" />
               </div>
               <h2 className="font-display text-2xl font-bold text-ink">Experience</h2>
             </div>
 
-            <div className="relative space-y-8 border-l border-hairline pl-7">
+            <div className="relative space-y-8 pl-7">
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
+                className="absolute bottom-2 left-0 top-2 w-px origin-top bg-hairline"
+              />
               {experience.map((item, idx) => {
                 const isPlaceholderPeriod = item.period?.toLowerCase().includes('add ');
                 return (
                   <motion.article
                     key={item.id}
-                    initial={{ opacity: 0, y: 14 }}
+                    initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.2) }}
-                    className="relative rounded-2xl border border-hairline bg-card p-6"
+                    viewport={{ once: true, amount: 0.18 }}
+                    transition={{ duration: 0.46, delay: Math.min(idx * 0.06, 0.24), ease: EDITORIAL_EASE }}
+                    className="relative rounded-[24px] border border-hairline bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/50"
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute -left-[34px] top-7 h-3 w-3 rounded-full border-2 border-[#FFC928] bg-canvas"
+                      className="absolute -left-[34px] top-7 h-3 w-3 rounded-full border-2 border-ink bg-canvas"
                     />
 
                     <p className="text-xs font-medium text-muted">
@@ -68,13 +77,13 @@ export function Experience() {
 
                     <h3 className="mt-2 font-display text-xl font-bold text-ink">{item.role}</h3>
 
-                    <p className="mt-3 text-sm leading-relaxed text-muted">{item.description}</p>
+                    <p className="mt-3 text-sm font-light leading-relaxed text-muted">{item.description}</p>
 
                     {item.highlights && item.highlights.length > 0 && (
                       <ul className="mt-4 space-y-1.5 border-t border-hairline pt-4 text-sm text-ink/85">
                         {item.highlights.map((h) => (
                           <li key={h} className="flex items-start gap-2">
-                            <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#FFC928]" aria-hidden="true" />
+                            <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-ink/70" aria-hidden="true" />
                             <span>{h}</span>
                           </li>
                         ))}
@@ -89,27 +98,35 @@ export function Experience() {
           {/* Education Column */}
           <section className="lg:col-span-5">
             <div className="mb-8 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface text-accent-brand">
-                <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-surface text-ink">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
               </div>
               <h2 className="font-display text-2xl font-bold text-ink">Education</h2>
             </div>
 
-            <div className="relative space-y-8 border-l border-hairline pl-7">
+            <div className="relative space-y-8 pl-7">
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.8, delay: 0.1, ease: EDITORIAL_EASE }}
+                className="absolute bottom-2 left-0 top-2 w-px origin-top bg-hairline"
+              />
               {education.map((item, idx) => {
                 const isPlaceholderPeriod = item.period?.toLowerCase().includes('add ');
                 return (
                   <motion.article
                     key={item.id}
-                    initial={{ opacity: 0, y: 14 }}
+                    initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.2) }}
-                    className="relative rounded-2xl border border-hairline bg-card p-6"
+                    viewport={{ once: true, amount: 0.18 }}
+                    transition={{ duration: 0.46, delay: Math.min(idx * 0.06, 0.24), ease: EDITORIAL_EASE }}
+                    className="relative rounded-[24px] border border-hairline bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/50"
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute -left-[34px] top-7 h-3 w-3 rounded-full border-2 border-[#FFC928] bg-canvas"
+                      className="absolute -left-[34px] top-7 h-3 w-3 rounded-full border-2 border-ink bg-canvas"
                     />
 
                     <p className="text-xs font-medium text-muted">
@@ -131,7 +148,7 @@ export function Experience() {
                     )}
 
                     {item.description && (
-                      <p className="mt-3 text-sm leading-relaxed text-muted">{item.description}</p>
+                      <p className="mt-3 text-sm font-light leading-relaxed text-muted">{item.description}</p>
                     )}
                   </motion.article>
                 );
@@ -140,6 +157,6 @@ export function Experience() {
           </section>
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

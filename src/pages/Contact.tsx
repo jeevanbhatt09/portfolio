@@ -14,6 +14,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { SectionTitle } from '../components/SectionTitle';
+import { PageTransition, Reveal } from '../components/PageTransition';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useToast } from '../context/ToastContext';
 import { submitContactMessage } from '../firebase/firestore';
@@ -108,7 +109,7 @@ export function Contact() {
   ].filter((s) => Boolean(s.url));
 
   return (
-    <div className="bg-canvas py-16 lg:py-24">
+    <PageTransition className="bg-canvas py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionTitle
           as="h1"
@@ -119,8 +120,8 @@ export function Contact() {
 
         <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Contact Details Sidebar */}
-          <div className="space-y-8 lg:col-span-5">
-            <div className="rounded-2xl border border-hairline bg-card p-7">
+          <Reveal delay={0.04} className="space-y-8 lg:col-span-5">
+            <div className="rounded-[24px] border border-hairline bg-card p-7">
               <h2 className="font-display text-lg font-bold text-ink">Direct Contact</h2>
               <div className="mt-5 space-y-4">
                 {contactEmail && (
@@ -147,7 +148,7 @@ export function Contact() {
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-hairline bg-card px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-[#FFC928] hover:bg-surface"
+                          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-hairline bg-card px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/60 hover:bg-surface"
                         >
                           <MessageCircle className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
                           WhatsApp
@@ -177,7 +178,7 @@ export function Contact() {
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-[#FFC928]"
+                        className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-ink/60"
                       >
                         <Icon className="h-4 w-4" aria-hidden="true" />
                         {label}
@@ -187,11 +188,11 @@ export function Contact() {
                 </div>
               )}
             </div>
-          </div>
+          </Reveal>
 
           {/* Contact Form */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-hairline bg-card p-7 sm:p-9">
+          <Reveal delay={0.1} className="lg:col-span-7">
+            <div className="rounded-[24px] border border-hairline bg-card p-7 sm:p-9">
               {submitted ? (
                 <div className="py-10 text-center">
                   <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-emerald-500" aria-hidden="true" />
@@ -237,7 +238,7 @@ export function Contact() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Your name"
-                        className="min-h-[44px] w-full rounded-lg border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-muted focus:border-[#FFC928] focus:outline-none"
+                        className="min-h-[44px] w-full rounded-xl border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                       />
                       {errors.name && <p className="mt-1.5 text-xs text-rose-500">{errors.name}</p>}
                     </div>
@@ -254,7 +255,7 @@ export function Contact() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="min-h-[44px] w-full rounded-lg border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-muted focus:border-[#FFC928] focus:outline-none"
+                        className="min-h-[44px] w-full rounded-xl border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                       />
                       {errors.email && <p className="mt-1.5 text-xs text-rose-500">{errors.email}</p>}
                     </div>
@@ -272,7 +273,7 @@ export function Contact() {
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       placeholder="What is this about?"
-                      className="min-h-[44px] w-full rounded-lg border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-muted focus:border-[#FFC928] focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                     />
                     {errors.subject && <p className="mt-1.5 text-xs text-rose-500">{errors.subject}</p>}
                   </div>
@@ -289,7 +290,7 @@ export function Contact() {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell me about your project or question..."
-                      className="w-full resize-y rounded-lg border border-hairline bg-surface p-4 text-sm text-ink placeholder:text-muted focus:border-[#FFC928] focus:outline-none"
+                      className="w-full resize-y rounded-xl border border-hairline bg-surface p-4 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                     />
                     {errors.message && <p className="mt-1.5 text-xs text-rose-500">{errors.message}</p>}
                   </div>
@@ -297,7 +298,7 @@ export function Contact() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#FFC928] px-6 py-3 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#f0b917] disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
+                    className="contact-gradient-btn min-h-[46px] w-full gap-2 px-8 py-3 text-xs disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
                   >
                     {submitting ? (
                       <>
@@ -314,9 +315,9 @@ export function Contact() {
                 </form>
               )}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

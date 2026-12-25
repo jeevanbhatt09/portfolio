@@ -2,11 +2,12 @@ import { motion } from 'framer-motion';
 
 interface SectionTitleProps {
   index?: string;
-  eyebrow?: string;
+  eyebrow: string;
   title: string;
   description?: string;
-  align?: 'left' | 'center';
+  subtitle?: string;
   as?: 'h1' | 'h2';
+  align?: 'left' | 'center';
 }
 
 export function SectionTitle({
@@ -14,41 +15,39 @@ export function SectionTitle({
   eyebrow,
   title,
   description,
-  align = 'left',
+  subtitle,
   as = 'h2',
+  align = 'left',
 }: SectionTitleProps) {
-  const Heading = as;
-  const alignment = align === 'center' ? 'mx-auto text-center' : 'text-left';
-  const eyebrowAlign = align === 'center' ? 'justify-center' : 'justify-start';
+  const isCenter = align === 'center';
+  const copy = description ?? subtitle;
+  const HeadingTag = as;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className={`max-w-2xl ${alignment}`}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
+      className={isCenter ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}
     >
-      {(eyebrow || index) && (
-        <p className={`mb-3 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-accent-brand ${eyebrowAlign}`}>
-          {index && <span className="font-display text-muted tabular-nums">{index}</span>}
-          {index && eyebrow && <span aria-hidden="true" className="h-px w-5 bg-hairline" />}
-          {eyebrow && <span>{eyebrow}</span>}
-        </p>
-      )}
-      <Heading
-        className={`font-display font-bold text-ink ${
-          as === 'h1'
-            ? 'text-[clamp(2.4rem,5vw,3.9rem)] leading-[1.04] tracking-[-0.03em]'
-            : 'text-[clamp(2rem,3.6vw,3.05rem)] leading-[1.08] tracking-[-0.025em]'
+      <p
+        className={`flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.16em] text-muted ${
+          isCenter ? 'justify-center' : ''
         }`}
       >
+        {index && (
+          <span className="font-display font-bold text-ink tabular-nums">
+            {index}
+          </span>
+        )}
+        <span>{eyebrow}</span>
+      </p>
+      <HeadingTag className="hero-gradient-text mt-2.5 font-display text-[clamp(2.25rem,4.8vw,3.75rem)] font-black uppercase leading-[0.95] tracking-[-0.02em]">
         {title}
-      </Heading>
-      {description && (
-        <p className={`mt-4 max-w-[60ch] text-base leading-relaxed text-muted sm:text-[17px] ${align === 'center' ? 'mx-auto' : ''}`}>
-          {description}
-        </p>
+      </HeadingTag>
+      {copy && (
+        <p className="mt-3 text-base font-light leading-relaxed text-muted">{copy}</p>
       )}
     </motion.div>
   );

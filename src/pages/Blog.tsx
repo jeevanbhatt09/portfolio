@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Search, X, BookOpen } from 'lucide-react';
 import { SectionTitle } from '../components/SectionTitle';
 import { SafeImage } from '../components/SafeImage';
 import { CardSkeletonGrid } from '../components/Loading';
+import { PageTransition, EDITORIAL_EASE } from '../components/PageTransition';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSEO } from '../hooks/useSEO';
 
@@ -45,7 +46,7 @@ export function Blog() {
   }, [publishedArticles, selectedCategory, searchQuery]);
 
   return (
-    <div className="bg-canvas py-16 lg:py-24">
+    <PageTransition className="bg-canvas py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <SectionTitle
           as="h1"
@@ -64,13 +65,19 @@ export function Blog() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[#FFC928] text-[#0B0D10]'
-                      : 'bg-surface text-muted hover:text-ink'
+                  className={`relative min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                    active ? 'text-canvas' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  {cat}
+                  {active && (
+                    <motion.span
+                      layoutId="blog-cat-pill"
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-ink"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
                 </button>
               );
             })}
@@ -87,7 +94,7 @@ export function Blog() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search articles or tags..."
               aria-label="Search articles"
-              className="min-h-[42px] w-full rounded-lg border border-hairline bg-card pl-10 pr-9 text-sm text-ink placeholder:text-muted focus:border-[#FFC928] focus:outline-none"
+              className="min-h-[42px] w-full rounded-full border border-hairline bg-card pl-10 pr-9 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -117,15 +124,18 @@ export function Blog() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout">
               {filtered.map((article, idx) => (
                 <motion.article
+                  layout
                   key={article.id}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.38, delay: Math.min(idx * 0.05, 0.25) }}
-                  className={`group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card transition-colors hover:border-[#FFC928]/60 ${
+                  exit={{ opacity: 0, y: 10, scale: 0.98 }}
+                  viewport={{ once: true, amount: 0.14 }}
+                  transition={{ duration: 0.44, delay: Math.min(idx * 0.05, 0.24), ease: EDITORIAL_EASE }}
+                  className={`group flex flex-col overflow-hidden rounded-[24px] border border-hairline bg-card transition-all duration-300 hover:-translate-y-1 hover:border-ink/55 ${
                     idx === 0 && filtered.length >= 2 && selectedCategory === 'All' && !searchQuery
                       ? 'md:col-span-2 md:grid md:grid-cols-12'
                       : ''
@@ -203,10 +213,11 @@ export function Blog() {
                   </div>
                 </motion.article>
               ))}
-            </div>
+              </AnimatePresence>
+            </motion.div>
           )}
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

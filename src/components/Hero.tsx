@@ -1,251 +1,175 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { MessageCircle } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { SafeImage } from './SafeImage';
-import { buildWhatsAppUrl } from '../utils/urlHelpers';
+import { isMediaRef, sanitizeUrl, buildWhatsAppUrl } from '../utils/urlHelpers';
+import { resolveMediaUrl } from '../firebase/media';
+import { processPortraitCutout, type DetectedPortraitBg } from '../utils/cutoutPortrait';
+import { SkillArcCarousel } from './SkillArcCarousel';
 
-const KINETIC_ROLES = ['Developer', 'Designer', 'Educator', 'Builder'];
-const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE_OUT_CUBIC: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
 
 export function Hero() {
   const { profile, settings } = usePortfolio();
-  const [roleIndex, setRoleIndex] = useState(0);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const portraitY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
-  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
+  const [cutoutUrl, setCutoutUrl] = useState<string>('');
+  const [detectedBg, setDetectedBg] = useState<DetectedPortraitBg>('other');
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % KINETIC_ROLES.length);
-    }, 2800);
-    return () => window.clearInterval(id);
-  }, []);
+    const safeSrc = sanitizeUrl(profile.photoUrl);
+    if (!safeSrc) {
+      setCutoutUrl('');
+      setDetectedBg('other');
+      return;
+    }
+
+    let cancelled = false;
+    const loadAndCutout = async () => {
+      const resolved = isMediaRef(safeSrc) ? await resolveMediaUrl(safeSrc) : safeSrc;
+      if (cancelled || !resolved) return;
+
+      const result = await processPortraitCutout(resolved);
+      if (cancelled) return;
+      setCutoutUrl(result.url);
+      setDetectedBg(result.bg);
+    };
+
+    loadAndCutout();
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.photoUrl]);
+
+  const firstName = (profile.name || 'Jeevan').trim().split(/\s+/)[0] || 'Jeevan';
+  const greetingPrefix = profile.greeting?.trim()
+    ? profile.greeting.trim().replace(/[,.!]+$/, '')
+    : 'Hi I am';
+  const topHeadline = `${greetingPrefix} ${firstName}`;
+
+  const headlineFontVw =
+    topHeadline.length > 17
+      ? 'clamp(2.2rem, 8.2vw, 8.6rem)'
+      : topHeadline.length > 13
+        ? 'clamp(2.5rem, 9.8vw, 10.2rem)'
+        : 'clamp(3rem, 12vw, 12rem)';
+
+  const taglineText =
+    profile.summary?.trim() ||
+    profile.tagline?.trim() ||
+    'Building thoughtful web, Android, and visual products.';
 
   const whatsappHref = buildWhatsAppUrl(
     settings.whatsappNumber,
     `Hi ${profile.name || 'Jeevan'}, I saw your portfolio and would love to connect.`,
   );
 
-  const greetingText = profile.greeting?.trim() || 'HELLO, I AM';
-  const headline = (settings.heroHeadline || profile.name || 'Jeevan Bhatt.').trim();
-  const headlineWords = headline.split(/\s+/);
-  const heroSummary =
-    profile.summary?.trim() || 'Building thoughtful web, Android, and visual products.';
-
-  let charCounter = 0;
+  // Transparent cutouts only need a gentle bottom fade (no boxy white/dark halo!)
+  const portraitClass =
+    detectedBg === 'transparent'
+      ? 'hero-cutout-bottom-fade'
+      : detectedBg === 'dark'
+        ? 'hero-portrait-dark-blend'
+        : 'hero-portrait-blend';
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative overflow-hidden border-b border-hairline bg-canvas"
-    >
-      {/* Subtle minimalist grid texture */}
+    <section className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden bg-canvas">
+      {/* Subtle deep ambient glow behind portrait (dark mode only) */}
       <div
         aria-hidden="true"
-        className="hero-grid-bg pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_top_right,black_10%,transparent_72%)]"
+        className="pointer-events-none absolute left-1/2 top-[52%] hidden h-[420px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7621b0]/14 blur-[150px] dark:block sm:h-[520px] sm:w-[680px]"
       />
+
+      {/* Top Giant Metallic Gradient Headline (Hi I am Jeevan) */}
       <motion.div
-        aria-hidden="true"
-        animate={{ opacity: [0.09, 0.16, 0.09], scale: [1, 1.06, 1] }}
-        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -right-32 -top-32 h-[460px] w-[460px] rounded-full bg-[#FFC928] blur-[140px]"
-      />
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, ease: EASE_OUT_CUBIC }}
+        className="relative z-20 mx-auto w-full max-w-[1600px] overflow-hidden px-5 pt-5 text-center sm:px-8 sm:pt-6 lg:px-10"
+      >
+        <p
+          style={{ fontSize: headlineFontVw }}
+          className="hero-gradient-text w-full whitespace-nowrap font-display font-black uppercase leading-[0.86] tracking-[-0.025em]"
+        >
+          {topHeadline}
+        </p>
+      </motion.div>
 
-      <div className="relative mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left: Bold Kinetic Typography */}
-          <div className="flex flex-col justify-center lg:col-span-7">
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
-              className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-muted"
-            >
-              <span className="h-[1px] w-7 bg-[#FFC928]" aria-hidden="true" />
-              <span>{greetingText}</span>
-            </motion.p>
-
-            {/* Letter-Staggered Masked Kinetic Headline */}
-            <h1
-              aria-label={headline}
-              className="mt-5 font-display text-[clamp(3.6rem,8.8vw,7.15rem)] font-bold leading-[0.91] tracking-[-0.045em] text-ink"
-            >
-              {headlineWords.map((word, wordIdx) => (
-                <span
-                  key={`${word}-${wordIdx}`}
-                  className="mr-[0.2em] inline-flex overflow-hidden pb-2 align-bottom"
-                >
-                  {Array.from(word).map((char, idx) => {
-                    const currentDelay = 0.06 + charCounter * 0.032;
-                    charCounter += 1;
-                    return (
-                      <motion.span
-                        key={`${wordIdx}-${idx}`}
-                        aria-hidden="true"
-                        initial={{ y: '115%', rotate: 3, opacity: 0 }}
-                        animate={{ y: '0%', rotate: 0, opacity: 1 }}
-                        transition={{
-                          duration: 0.72,
-                          delay: currentDelay,
-                          ease: EASE_OUT_EXPO,
-                        }}
-                        className="inline-block origin-bottom-left will-change-transform"
-                      >
-                        {char}
-                      </motion.span>
-                    );
-                  })}
-                </span>
-              ))}
-            </h1>
-
-            {/* Animated Rule Divider */}
-            <motion.div
-              aria-hidden="true"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.75, delay: 0.42, ease: EASE_OUT_EXPO }}
-              className="mt-6 h-px w-full max-w-md origin-left bg-hairline"
-            />
-
-            {/* Kinetic Rotating Role Line */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.48, ease: EASE_OUT_EXPO }}
-              className="mt-6 flex flex-wrap items-baseline gap-x-2.5 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl lg:text-[2.25rem]"
-            >
-              <span className="text-muted">Creative</span>
-              <span className="relative inline-flex h-[1.22em] min-w-[5.8em] items-baseline overflow-hidden align-bottom">
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={KINETIC_ROLES[roleIndex]}
-                    initial={{ y: '100%', opacity: 0, scale: 0.96 }}
-                    animate={{ y: '0%', opacity: 1, scale: 1 }}
-                    exit={{ y: '-100%', opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-                    className="relative inline-block text-ink"
-                  >
-                    {KINETIC_ROLES[roleIndex]}
-                    <span aria-hidden="true" className="text-accent-brand">
-                      .
-                    </span>
-                    <motion.span
-                      aria-hidden="true"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: 0.4, delay: 0.14, ease: EASE_OUT_EXPO }}
-                      className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-[#FFC928]"
-                    />
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-            </motion.div>
-
-            {/* Editable One-Line Summary */}
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.56, ease: EASE_OUT_EXPO }}
-              className="mt-5 max-w-[46ch] text-base leading-[1.65] text-muted sm:text-[17px]"
-            >
-              {heroSummary}
-            </motion.p>
-
-            {/* Clean Minimal Action Row (No CV, No Copy Email) */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.64, ease: EASE_OUT_EXPO }}
-              className="mt-9 flex flex-wrap items-center gap-3"
-            >
-              <Link
-                to="/projects"
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#FFC928] px-6 py-3 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#f0b917]"
-              >
-                Explore Work
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-
-              <Link
-                to="/contact"
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-hairline bg-card px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-ink/40 hover:bg-surface"
-              >
-                Contact Me
-              </Link>
-
-              {whatsappHref && (
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-hairline bg-card px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-ink/40 hover:bg-surface"
-                >
-                  <MessageCircle className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
-                  WhatsApp
-                </a>
-              )}
-            </motion.div>
-          </div>
-
-          {/* Right: Clean Minimal Portrait Frame with Subtle Parallax */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: EASE_OUT_EXPO }}
-            className="lg:col-span-5"
-          >
-            <div className="relative aspect-[4/5] max-h-[560px] w-full overflow-hidden rounded-2xl border border-hairline bg-surface">
-              <motion.div
-                style={{ y: portraitY, scale: portraitScale }}
-                initial={{ scale: 1.08 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 1.1, delay: 0.2, ease: EASE_OUT_EXPO }}
-                className="h-full w-full will-change-transform"
-              >
-                <SafeImage
-                  src={profile.photoUrl}
-                  alt={`Portrait of ${profile.name}`}
-                  fallbackTitle={profile.name}
-                  loading="eager"
-                  className="h-full w-full object-cover object-top"
-                />
-              </motion.div>
-            </div>
-          </motion.div>
-        </div>
+      {/* Interactive 3D Curved Outlined Scrolling Skills Carousel in Background */}
+      <div className="pointer-events-auto absolute inset-x-0 top-[148px] z-10 sm:top-[185px] lg:top-[220px]">
+        <SkillArcCarousel />
       </div>
 
-      {/* Minimal Discipline Marquee */}
+      {/* STATIC Centered Larger Portrait (Cropped cleanly at bottom, seamless blend in both Dark & Light modes) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[86%] justify-center overflow-hidden sm:h-[90%] lg:h-[95%]">
+        {cutoutUrl && (
+          <div
+            className={`${portraitClass} relative h-full w-full max-w-[680px] sm:max-w-[780px] lg:max-w-[920px] xl:max-w-[1000px]`}
+          >
+            <img
+              src={cutoutUrl}
+              alt={`Portrait of ${profile.name}`}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              className="h-[112%] w-full object-contain object-top sm:h-[116%] lg:h-[120%]"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Seamless Bottom Canvas Fade Gradient Over Portrait Base (Both Light & Dark Modes) */}
       <div
         aria-hidden="true"
-        className="overflow-hidden border-t border-hairline bg-surface py-3 text-[11px] font-medium uppercase tracking-[0.16em] text-muted"
-      >
-        <div className="animate-marquee gap-10">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex shrink-0 items-center gap-10 pr-10">
-              <span>Web Development</span>
-              <span className="h-1 w-1 rounded-full bg-[#FFC928]" />
-              <span>Android &amp; Kotlin</span>
-              <span className="h-1 w-1 rounded-full bg-[#FFC928]" />
-              <span>UI/UX Design</span>
-              <span className="h-1 w-1 rounded-full bg-[#FFC928]" />
-              <span>Video Storytelling</span>
-              <span className="h-1 w-1 rounded-full bg-[#FFC928]" />
-              <span>Education</span>
-              <span className="h-1 w-1 rounded-full bg-[#FFC928]" />
-              <span>Novica Labs</span>
-              <span className="h-1 w-1 rounded-full bg-[#FFC928]" />
-            </div>
-          ))}
-        </div>
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/80 to-transparent sm:h-40 lg:h-44"
+      />
+
+      {/* Bottom Foreground Editorial Row */}
+      <div className="relative z-30 mx-auto mt-auto flex w-full max-w-[1600px] flex-col items-start justify-between gap-6 px-5 pb-9 pt-[320px] sm:flex-row sm:items-end sm:px-8 sm:pb-11 sm:pt-[370px] lg:px-10 lg:pb-14 lg:pt-[410px]">
+        {/* Bottom-Left: Developer & Digital Creator */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15, ease: EASE_OUT_CUBIC }}
+          className="max-w-lg"
+        >
+          <h1 className="hero-gradient-text font-display text-[clamp(2.35rem,5vw,4.5rem)] font-black leading-[0.94] tracking-[-0.03em]">
+            Developer &amp;
+            <span className="block">Digital Creator</span>
+          </h1>
+        </motion.div>
+
+        {/* Bottom-Right: Tagline + Signature Gradient Contact Pill */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.25, ease: EASE_OUT_CUBIC }}
+          className="flex flex-col items-start gap-4 sm:max-w-[340px] sm:items-end sm:text-right"
+        >
+          <p className="font-display text-sm font-light leading-[1.48] tracking-[0.01em] text-ink/90 sm:text-base lg:text-[1.05rem]">
+            &ldquo;{taglineText}&rdquo;
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+            {whatsappHref && (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-hairline bg-canvas/85 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.08em] text-ink backdrop-blur-sm transition-colors hover:border-ink/50 hover:bg-ink/10"
+              >
+                <MessageCircle className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
+                WhatsApp
+              </a>
+            )}
+            <Link
+              to="/contact"
+              className="contact-gradient-btn min-h-[46px] px-8 py-3 text-xs sm:px-10 sm:py-3.5 sm:text-sm"
+            >
+              Contact Me
+            </Link>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import { Award, ExternalLink, X } from 'lucide-react';
 import { SectionTitle } from '../components/SectionTitle';
 import { SafeImage } from '../components/SafeImage';
 import { LoadingSpinner } from '../components/Loading';
+import { PageTransition, EDITORIAL_EASE } from '../components/PageTransition';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSEO } from '../hooks/useSEO';
 import { sanitizeUrl } from '../utils/urlHelpers';
@@ -28,7 +29,7 @@ export function Achievements() {
   }, []);
 
   return (
-    <div className="bg-canvas py-16 lg:py-24">
+    <PageTransition className="bg-canvas py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <SectionTitle
           as="h1"
@@ -56,11 +57,11 @@ export function Achievements() {
               return (
                 <motion.article
                   key={item.id}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.2) }}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card"
+                  viewport={{ once: true, amount: 0.16 }}
+                  transition={{ duration: 0.45, delay: Math.min(idx * 0.05, 0.24), ease: EDITORIAL_EASE }}
+                  className="group flex flex-col overflow-hidden rounded-[24px] border border-hairline bg-card transition-all duration-300 hover:-translate-y-1 hover:border-ink/55"
                 >
                   {item.imageUrl && (
                     <button
@@ -129,11 +130,15 @@ export function Achievements() {
               type="button"
               onClick={() => setSelected(null)}
               aria-label="Close certificate preview"
-              className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#191D23] text-white hover:border-[#FFC928]"
+              className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#121316] text-white hover:border-white/70"
             >
               <X className="h-5 w-5" />
             </button>
-            <div
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.96, opacity: 0, y: 8 }}
+              transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
               onClick={(e) => e.stopPropagation()}
               className="max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#191D23]"
             >
@@ -143,16 +148,16 @@ export function Achievements() {
                 className="max-h-[75vh] w-auto object-contain"
               />
               <div className="border-t border-white/10 p-5 text-white">
-                <p className="text-xs text-[#FFC928]">
+                <p className="text-xs text-[#D7E2EA]/80">
                   {selected.issuer}
                   {selected.date ? ` · ${selected.date}` : ''}
                 </p>
                 <h3 className="mt-1 font-display text-lg font-bold">{selected.title}</h3>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </PageTransition>
   );
 }

@@ -39,7 +39,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#FFC928] px-5 py-2.5 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#f0b917]"
+              className="contact-gradient-btn mt-6 min-h-[44px] px-7 py-2.5 text-xs"
             >
               <RotateCcw className="h-4 w-4" />
               Reload Page

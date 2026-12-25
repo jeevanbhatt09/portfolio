@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Check, Link2 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useToast } from '../context/ToastContext';
 import { SafeImage } from '../components/SafeImage';
 import { LoadingSpinner } from '../components/Loading';
+import { PageTransition, Reveal, EDITORIAL_EASE } from '../components/PageTransition';
 import { useSEO } from '../hooks/useSEO';
 
 /**
@@ -51,7 +53,7 @@ function ArticleBody({ content }: { content: string }) {
             <ul key={i} className="space-y-2.5 pl-1">
               {lines.map((line, li) => (
                 <li key={li} className="flex items-start gap-3">
-                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFC928]" aria-hidden="true" />
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/70" aria-hidden="true" />
                   <span>{line.trim().slice(2)}</span>
                 </li>
               ))}
@@ -75,6 +77,8 @@ export function ArticleDetails() {
   useSEO({
     title: article ? article.title : 'Article',
     description: article?.excerpt,
+    type: 'article',
+    image: article?.coverImageUrl,
   });
 
   if (loading && !article) {
@@ -90,7 +94,7 @@ export function ArticleDetails() {
         </p>
         <Link
           to="/blog"
-          className="mt-7 inline-flex items-center gap-2 rounded-lg bg-[#FFC928] px-6 py-2.5 text-sm font-semibold text-[#0B0D10] hover:bg-[#f0b917]"
+          className="contact-gradient-btn mt-7 min-h-[44px] gap-2 px-7 py-2.5 text-xs"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Blog
@@ -115,8 +119,8 @@ export function ArticleDetails() {
   };
 
   return (
-    <article className="bg-canvas py-14 lg:py-20">
-      <div className="mx-auto max-w-4xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-14 lg:py-20">
+      <article className="mx-auto max-w-4xl px-6 lg:px-8">
         <Link
           to="/blog"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
@@ -151,7 +155,7 @@ export function ArticleDetails() {
             <button
               type="button"
               onClick={handleCopyLink}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-hairline bg-card px-3.5 text-xs font-medium text-ink transition-colors hover:border-[#FFC928]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-hairline bg-card px-4 text-xs font-medium text-ink transition-colors hover:border-ink/60"
             >
               {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
               {copiedLink ? 'Link Copied' : 'Copy Link'}
@@ -160,7 +164,12 @@ export function ArticleDetails() {
         </header>
 
         {article.coverImageUrl && (
-          <div className="mt-9 overflow-hidden rounded-2xl border border-hairline bg-card">
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: EDITORIAL_EASE }}
+            className="mt-9 overflow-hidden rounded-[24px] border border-hairline bg-card"
+          >
             <SafeImage
               src={article.coverImageUrl}
               alt={article.title}
@@ -168,12 +177,12 @@ export function ArticleDetails() {
               loading="eager"
               className="aspect-[16/9] w-full object-cover"
             />
-          </div>
+          </motion.div>
         )}
 
-        <div className="mt-12">
+        <Reveal className="mt-12">
           <ArticleBody content={article.content} />
-        </div>
+        </Reveal>
 
         {article.tags.length > 0 && (
           <div className="mt-12 border-t border-hairline pt-6 text-sm text-muted">
@@ -190,7 +199,7 @@ export function ArticleDetails() {
                 <Link
                   key={item.id}
                   to={`/blog/${item.slug}`}
-                  className="rounded-2xl border border-hairline bg-card p-6 transition-colors hover:border-[#FFC928]/60"
+                  className="group rounded-[24px] border border-hairline bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-ink/55"
                 >
                   <p className="text-xs font-medium text-accent-brand">
                     {item.category}
@@ -204,7 +213,7 @@ export function ArticleDetails() {
             </div>
           </section>
         )}
-      </div>
-    </article>
+      </article>
+    </PageTransition>
   );
 }

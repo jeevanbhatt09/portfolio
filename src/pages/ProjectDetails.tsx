@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink, Github, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { SafeImage } from '../components/SafeImage';
 import { LoadingSpinner } from '../components/Loading';
+import { PageTransition, Reveal, EDITORIAL_EASE } from '../components/PageTransition';
 import { useSEO } from '../hooks/useSEO';
 import { sanitizeUrl } from '../utils/urlHelpers';
 
@@ -18,6 +19,7 @@ export function ProjectDetails() {
   useSEO({
     title: project ? project.title : 'Project Details',
     description: project?.shortDescription,
+    image: project?.thumbnailUrl,
   });
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export function ProjectDetails() {
         </p>
         <Link
           to="/projects"
-          className="mt-7 inline-flex items-center gap-2 rounded-lg bg-[#FFC928] px-6 py-2.5 text-sm font-semibold text-[#0B0D10] hover:bg-[#f0b917]"
+          className="contact-gradient-btn mt-7 min-h-[44px] gap-2 px-7 py-2.5 text-xs"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Projects
@@ -60,7 +62,7 @@ export function ProjectDetails() {
         : [];
 
   return (
-    <div className="bg-canvas py-14 lg:py-20">
+    <PageTransition className="bg-canvas py-14 lg:py-20">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <Link
           to="/projects"
@@ -97,7 +99,7 @@ export function ProjectDetails() {
                   href={liveHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#FFC928] px-6 py-2.5 text-sm font-semibold text-[#0B0D10] hover:bg-[#f0b917]"
+                  className="contact-gradient-btn min-h-[44px] gap-2 px-7 py-2.5 text-xs"
                 >
                   Live Project
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -119,7 +121,12 @@ export function ProjectDetails() {
         </header>
 
         {/* Hero Image */}
-        <div className="mt-10 overflow-hidden rounded-2xl border border-hairline bg-card">
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.55, delay: 0.08, ease: EDITORIAL_EASE }}
+          className="mt-10 overflow-hidden rounded-[24px] border border-hairline bg-card"
+        >
           <button
             type="button"
             onClick={() => project.thumbnailUrl && setLightboxImage(project.thumbnailUrl)}
@@ -130,14 +137,14 @@ export function ProjectDetails() {
               alt={`${project.title} main visual`}
               fallbackTitle={project.title}
               loading="eager"
-              className="aspect-[16/9] w-full object-cover"
+              className="aspect-[16/9] w-full object-cover transition-transform duration-500 hover:scale-[1.015]"
             />
           </button>
-        </div>
+        </motion.div>
 
         {/* Details Grid */}
         <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div className="space-y-10 lg:col-span-8">
+          <Reveal className="space-y-10 lg:col-span-8">
             {project.overview && (
               <section>
                 <h2 className="font-display text-2xl font-bold text-ink">Overview</h2>
@@ -168,7 +175,7 @@ export function ProjectDetails() {
                       key={feat}
                       className="flex items-start gap-2.5 rounded-xl border border-hairline bg-card p-4 text-sm text-ink/90"
                     >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFC928]" aria-hidden="true" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/70" aria-hidden="true" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -182,10 +189,10 @@ export function ProjectDetails() {
                 <p className="mt-3 text-base leading-relaxed text-muted">{project.challenges}</p>
               </section>
             )}
-          </div>
+          </Reveal>
 
-          <aside className="lg:col-span-4">
-            <div className="sticky top-24 space-y-6 rounded-2xl border border-hairline bg-card p-6">
+          <Reveal delay={0.08} className="lg:col-span-4">
+            <div className="sticky top-24 space-y-6 rounded-[24px] border border-hairline bg-card p-6">
               <div>
                 <h3 className="text-xs font-medium text-muted">Category</h3>
                 <p className="mt-1 font-display text-base font-semibold text-ink">{project.category}</p>
@@ -207,13 +214,13 @@ export function ProjectDetails() {
               <div className="border-t border-hairline pt-4">
                 <Link
                   to={`/contact?subject=${encodeURIComponent(`Question about ${project.title}`)}`}
-                  className="inline-flex w-full items-center justify-center rounded-lg border border-hairline px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-[#FFC928] hover:bg-surface"
+                  className="inline-flex w-full items-center justify-center rounded-full border border-hairline px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/60 hover:bg-surface"
                 >
                   Discuss this project
                 </Link>
               </div>
             </div>
-          </aside>
+          </Reveal>
         </div>
 
         {/* Screenshots Gallery */}
@@ -255,7 +262,7 @@ export function ProjectDetails() {
               type="button"
               onClick={() => setLightboxImage(null)}
               aria-label="Close preview"
-              className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#191D23] text-white hover:border-[#FFC928]"
+              className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#121316] text-white hover:border-white/70"
             >
               <X className="h-5 w-5" />
             </button>
@@ -276,6 +283,6 @@ export function ProjectDetails() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </PageTransition>
   );
 }

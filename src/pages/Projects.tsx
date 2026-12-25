@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { SectionTitle } from '../components/SectionTitle';
 import { ProjectCard } from '../components/ProjectCard';
 import { CardSkeletonGrid } from '../components/Loading';
+import { PageTransition } from '../components/PageTransition';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSEO } from '../hooks/useSEO';
 
@@ -38,7 +40,7 @@ export function Projects() {
   }, [projects, selectedCategory, searchQuery]);
 
   return (
-    <div className="bg-canvas py-16 lg:py-24">
+    <PageTransition className="bg-canvas py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <SectionTitle
           as="h1"
@@ -58,13 +60,19 @@ export function Projects() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[#FFC928] text-[#0B0D10]'
-                      : 'bg-surface text-muted hover:text-ink'
+                  className={`relative min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                    active ? 'text-canvas' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  {cat}
+                  {active && (
+                    <motion.span
+                      layoutId="projects-cat-pill"
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-ink"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
                 </button>
               );
             })}
@@ -82,7 +90,7 @@ export function Projects() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search projects or tech..."
               aria-label="Search projects"
-              className="min-h-[42px] w-full rounded-lg border border-hairline bg-card pl-10 pr-9 text-sm text-ink placeholder:text-muted focus:border-[#FFC928] focus:outline-none"
+              className="min-h-[42px] w-full rounded-full border border-hairline bg-card pl-10 pr-9 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -125,14 +133,16 @@ export function Projects() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((project, idx) => (
-                <ProjectCard key={project.id} project={project} index={idx} />
-              ))}
-            </div>
+            <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+                {filtered.map((project, idx) => (
+                  <ProjectCard key={project.id} project={project} index={idx} />
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

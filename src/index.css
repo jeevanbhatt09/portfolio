@@ -2,39 +2,61 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --color-accent: #ffc928;
-  --color-accent-hover: #f0b917;
-  --color-obsidian: #0b0d10;
-  --color-obsidian-surface: #12151a;
-  --color-obsidian-card: #191d23;
-  --color-obsidian-border: #292d35;
+  --font-display: "Kanit", system-ui, -apple-system, sans-serif;
+  --font-sans: "Kanit", system-ui, -apple-system, sans-serif;
+  --color-accent: #b600a8;
+  --color-accent-hover: #97008b;
+  --color-obsidian: #0c0c0c;
+  --color-obsidian-surface: #121316;
+  --color-obsidian-card: #16181d;
+  --color-obsidian-border: rgba(215, 226, 234, 0.16);
+}
+
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-surface: var(--bg-secondary);
+  --color-card: var(--card);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-accent-brand: var(--accent-text);
+  --color-hairline: var(--border);
 }
 
 :root,
 .dark {
-  --bg: #0b0d10;
-  --bg-secondary: #12151a;
-  --card: #191d23;
-  --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --border: #292d35;
-  --accent: #ffc928;
-  --accent-ink: #0b0d10;
-  --accent-text: #ffc928;
+  --bg: #0c0c0c;
+  --bg-secondary: #121316;
+  --card: #15171b;
+  --text-primary: #d7e2ea;
+  --text-secondary: rgba(215, 226, 234, 0.66);
+  --border: rgba(215, 226, 234, 0.18);
+  --accent: #b600a8;
+  --accent-ink: #ffffff;
+  --accent-text: #d7e2ea;
+  --hero-grad-from: #646973;
+  --hero-grad-to: #bbccd7;
+  --sheet-bg: #ffffff;
+  --sheet-ink: #0c0c0c;
+  --sheet-muted: rgba(12, 12, 12, 0.62);
+  --sheet-border: rgba(12, 12, 12, 0.14);
 }
 
 .light {
-  --bg: #fafafa;
-  --bg-secondary: #f2f2ef;
+  --bg: #f5f6f8;
+  --bg-secondary: #eceef2;
   --card: #ffffff;
-  --text-primary: #0d0f12;
-  --text-secondary: #585e68;
-  --border: #e4e4e0;
-  --accent: #ffc928;
-  --accent-ink: #0d0f12;
-  --accent-text: #8a6200;
+  --text-primary: #0c0c0c;
+  --text-secondary: rgba(12, 12, 12, 0.64);
+  --border: rgba(12, 12, 12, 0.16);
+  --accent: #9e0091;
+  --accent-ink: #ffffff;
+  --accent-text: #7621b0;
+  --hero-grad-from: #0c0c0c;
+  --hero-grad-to: #525965;
+  --sheet-bg: #0c0c0c;
+  --sheet-ink: #d7e2ea;
+  --sheet-muted: rgba(215, 226, 234, 0.66);
+  --sheet-border: rgba(215, 226, 234, 0.18);
 }
 
 @layer base {
@@ -61,12 +83,8 @@
     text-wrap: balance;
   }
 
-  .dark h1, .dark h2, .dark h3, .dark p, .dark span {
-    letter-spacing: 0.005em;
-  }
-
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid #d7e2ea;
     outline-offset: 2px;
   }
 
@@ -114,11 +132,104 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hero-grid-bg {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* Signature metallic gradient display heading */
+.hero-gradient-text {
+  background: linear-gradient(180deg, var(--hero-grad-from) 0%, var(--hero-grad-to) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Inverted services sheet surface */
+.services-sheet {
+  background-color: var(--sheet-bg);
+  color: var(--sheet-ink);
+}
+
+.services-sheet-muted {
+  color: var(--sheet-muted);
+}
+
+.services-sheet-divider {
+  border-color: var(--sheet-border);
+}
+
+/* Signature full-pill gradient CTA button */
+.contact-gradient-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #ffffff;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  background: linear-gradient(123deg, #18011f 7%, #b600a8 37%, #7621b0 72%, #be4c00 100%);
+  box-shadow: 0px 4px 12px rgba(181, 1, 167, 0.25), 4px 4px 12px #7721b1 inset;
+  outline: 2px solid #e3e3e3;
+  outline-offset: -3px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.contact-gradient-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.contact-gradient-btn:active {
+  opacity: 0.8;
+  transform: translateY(0);
+}
+
+/* Blend dark-studio 3D corner accents smoothly in BOTH dark and light themes */
+.decor-blend {
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(circle at center, #000 50%, transparent 78%);
+  mask-image: radial-gradient(circle at center, #000 50%, transparent 78%);
+}
+
+.light .decor-blend {
+  display: block;
+  filter: invert(1) contrast(1.08) brightness(1.08);
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+  -webkit-mask-image: radial-gradient(circle at center, #000 48%, transparent 78%);
+  mask-image: radial-gradient(circle at center, #000 48%, transparent 78%);
+}
+
+/* Transparent cutout portrait: crisp full hair & face, smooth bottom fade into active canvas */
+.hero-cutout-bottom-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 98%);
+}
+
+/* Fallback if uploaded photo already has dark studio backdrop */
+.hero-portrait-dark-blend {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 6%, #000 64%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 6%, #000 64%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.dark .hero-portrait-dark-blend {
+  mix-blend-mode: lighten;
+}
+
+/* General fallback blend for external/CORS-blocked portrait images */
+.hero-portrait-blend {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 6%, #000 62%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 6%, #000 62%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
 }
 
 @keyframes marquee {
