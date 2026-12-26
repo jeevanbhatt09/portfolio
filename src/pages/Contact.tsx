@@ -109,8 +109,8 @@ export function Contact() {
   ].filter((s) => Boolean(s.url));
 
   return (
-    <PageTransition className="bg-canvas py-16 lg:py-24">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-12 sm:py-16 lg:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionTitle
           as="h1"
           eyebrow="Contact"
@@ -118,10 +118,10 @@ export function Contact() {
           description="Send a message regarding projects, collaborations, speaking, or educational initiatives. I’ll get back to you as soon as possible."
         />
 
-        <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 gap-8 sm:mt-14 sm:gap-12 lg:grid-cols-12">
           {/* Contact Details Sidebar */}
-          <Reveal delay={0.04} className="space-y-8 lg:col-span-5">
-            <div className="rounded-[24px] border border-hairline bg-card p-7">
+          <Reveal delay={0.04} className="space-y-6 sm:space-y-8 lg:col-span-5">
+            <div className="rounded-[24px] border border-hairline bg-card p-5 sm:p-7">
               <h2 className="font-display text-lg font-bold text-ink">Direct Contact</h2>
               <div className="mt-5 space-y-4">
                 {contactEmail && (
@@ -131,9 +131,9 @@ export function Contact() {
                       className="flex items-start gap-3 text-sm text-muted transition-colors hover:text-ink"
                     >
                       <Mail className="mt-0.5 h-4 w-4 shrink-0 text-accent-brand" aria-hidden="true" />
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-xs text-muted">Email</p>
-                        <p className="font-medium text-ink">{contactEmail}</p>
+                        <p className="break-all font-medium text-ink">{contactEmail}</p>
                       </div>
                     </a>
                     {buildWhatsAppUrl(
@@ -178,7 +178,7 @@ export function Contact() {
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-ink/60"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-ink/60"
                       >
                         <Icon className="h-4 w-4" aria-hidden="true" />
                         {label}
@@ -192,7 +192,7 @@ export function Contact() {
 
           {/* Contact Form */}
           <Reveal delay={0.1} className="lg:col-span-7">
-            <div className="rounded-[24px] border border-hairline bg-card p-7 sm:p-9">
+            <div className="rounded-[24px] border border-hairline bg-card p-5 sm:p-8 lg:p-9">
               {submitted ? (
                 <div className="py-10 text-center">
                   <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-emerald-500" aria-hidden="true" />

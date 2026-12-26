@@ -54,11 +54,11 @@ export function Navbar() {
           : 'bg-canvas/95 backdrop-blur-sm'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-8 px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:gap-8 sm:px-8 lg:px-10">
         {/* Zone 1: Single-line Brand Wordmark */}
         <Link
           to="/"
-          className="shrink-0 whitespace-nowrap font-display text-base font-bold uppercase tracking-[0.06em] text-ink transition-opacity hover:opacity-75 sm:text-lg"
+          className="min-w-0 truncate whitespace-nowrap font-display text-[15px] font-bold uppercase tracking-[0.06em] text-ink transition-opacity hover:opacity-75 sm:shrink-0 sm:text-lg"
         >
           {profile.name || 'Jeevan Bhatt'}
         </Link>
@@ -92,7 +92,7 @@ export function Navbar() {
         </nav>
 
         {/* Zone 3: Theme toggle + Primary Contact action */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={toggleTheme}
@@ -137,23 +137,32 @@ export function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Mobile navigation"
-            className="overflow-hidden border-t border-hairline bg-canvas md:hidden"
+            className="overflow-hidden border-t border-hairline bg-canvas/98 backdrop-blur-md md:hidden"
           >
-            <div className="flex flex-col px-6 py-4">
-              {MOBILE_LINKS.map((link) => {
+            <div className="flex flex-col px-5 py-3">
+              {MOBILE_LINKS.map((link, idx) => {
                 const active = isActive(link.to);
                 return (
-                  <Link
+                  <motion.div
                     key={link.to}
-                    to={link.to}
-                    className={`flex min-h-[44px] items-center justify-between border-b border-hairline/60 text-sm font-medium uppercase tracking-[0.06em] transition-colors last:border-b-0 ${
-                      active ? 'text-ink' : 'text-muted hover:text-ink'
-                    }`}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.22, delay: idx * 0.025, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <span>{link.label}</span>
-                  </Link>
+                    <Link
+                      to={link.to}
+                      className={`flex min-h-[44px] items-center justify-between border-b border-hairline/60 text-sm font-medium uppercase tracking-[0.06em] transition-colors ${
+                        active ? 'text-ink' : 'text-muted hover:text-ink'
+                      } ${idx === MOBILE_LINKS.length - 1 ? 'border-b-0' : ''}`}
+                    >
+                      <span>{link.label}</span>
+                      {active && (
+                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ink" />
+                      )}
+                    </Link>
+                  </motion.div>
                 );
               })}
             </div>

@@ -5,7 +5,7 @@ import { ArrowUpRight, Search, X, BookOpen } from 'lucide-react';
 import { SectionTitle } from '../components/SectionTitle';
 import { SafeImage } from '../components/SafeImage';
 import { CardSkeletonGrid } from '../components/Loading';
-import { PageTransition, EDITORIAL_EASE } from '../components/PageTransition';
+import { PageTransition, EDITORIAL_EASE, SAFE_VIEWPORT } from '../components/PageTransition';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSEO } from '../hooks/useSEO';
 
@@ -46,8 +46,8 @@ export function Blog() {
   }, [publishedArticles, selectedCategory, searchQuery]);
 
   return (
-    <PageTransition className="bg-canvas py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-12 sm:py-16 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionTitle
           as="h1"
           eyebrow="Writing"
@@ -56,7 +56,7 @@ export function Blog() {
         />
 
         {/* Filters & Search */}
-        <div className="mt-10 flex flex-col gap-4 border-y border-hairline py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-8 flex flex-col gap-4 border-y border-hairline py-4 sm:mt-10 sm:py-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter articles by category">
             {categories.map((cat) => {
               const active = selectedCategory === cat;
@@ -65,7 +65,7 @@ export function Blog() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`relative min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  className={`relative min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                     active ? 'text-canvas' : 'text-muted hover:text-ink'
                   }`}
                 >
@@ -133,7 +133,7 @@ export function Blog() {
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                  viewport={{ once: true, amount: 0.14 }}
+                  viewport={SAFE_VIEWPORT}
                   transition={{ duration: 0.44, delay: Math.min(idx * 0.05, 0.24), ease: EDITORIAL_EASE }}
                   className={`group flex flex-col overflow-hidden rounded-[24px] border border-hairline bg-card transition-all duration-300 hover:-translate-y-1 hover:border-ink/55 ${
                     idx === 0 && filtered.length >= 2 && selectedCategory === 'All' && !searchQuery

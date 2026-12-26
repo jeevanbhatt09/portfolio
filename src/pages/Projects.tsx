@@ -40,8 +40,8 @@ export function Projects() {
   }, [projects, selectedCategory, searchQuery]);
 
   return (
-    <PageTransition className="bg-canvas py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-12 sm:py-16 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionTitle
           as="h1"
           eyebrow="Portfolio"
@@ -50,7 +50,7 @@ export function Projects() {
         />
 
         {/* Controls Bar */}
-        <div className="mt-10 flex flex-col gap-4 border-y border-hairline py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-8 flex flex-col gap-4 border-y border-hairline py-4 sm:mt-10 sm:py-5 lg:flex-row lg:items-center lg:justify-between">
           {/* Interactive Category Filter Buttons */}
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter projects by category">
             {categories.map((cat) => {
@@ -60,7 +60,7 @@ export function Projects() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`relative min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  className={`relative min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                     active ? 'text-canvas' : 'text-muted hover:text-ink'
                   }`}
                 >

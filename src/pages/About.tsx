@@ -24,7 +24,7 @@ import {
 import { SectionTitle } from '../components/SectionTitle';
 import { SafeImage } from '../components/SafeImage';
 import { ScrollRevealText } from '../components/ScrollRevealText';
-import { EDITORIAL_EASE } from '../components/PageTransition';
+import { EDITORIAL_EASE, SAFE_VIEWPORT } from '../components/PageTransition';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSEO } from '../hooks/useSEO';
 import { getDisplaySkills } from '../utils/skillDisplay';
@@ -67,6 +67,13 @@ function InteractivePortraitCard({
   const glareX = useMotionValue(50);
   const glareY = useMotionValue(30);
 
+  const { scrollYProgress: cardScroll } = useScroll({
+    target: cardRef,
+    offset: ['start end', 'end start'],
+  });
+  const scrollTilt = useTransform(cardScroll, [0, 0.5, 1], [3.5, 0, -3.5]);
+  const scrollParallaxY = useTransform(cardScroll, [0, 1], [14, -14]);
+
   const springRotateX = useSpring(rotateX, { stiffness: 180, damping: 20 });
   const springRotateY = useSpring(rotateY, { stiffness: 180, damping: 20 });
   const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.18), transparent 58%)`;
@@ -95,7 +102,7 @@ function InteractivePortraitCard({
       initial={{ opacity: 0, clipPath: 'inset(12% 0% 0% 0% round 28px)', scale: 0.96 }}
       animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 28px)', scale: 1 }}
       transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
-      style={{ perspective: 1100 }}
+      style={{ perspective: 1100, y: scrollParallaxY }}
       className="relative"
     >
       {/* Subtle signature ambient frame glow behind portrait */}
@@ -110,12 +117,14 @@ function InteractivePortraitCard({
         ref={cardRef}
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
+        whileTap={{ scale: 0.985 }}
         style={{
           rotateX: springRotateX,
           rotateY: springRotateY,
+          rotateZ: scrollTilt,
           transformStyle: 'preserve-3d',
         }}
-        className="group relative aspect-[4/5] w-full overflow-hidden rounded-[28px] border border-hairline bg-card shadow-2xl"
+        className="group relative aspect-[4/5] w-full overflow-hidden rounded-[24px] border border-hairline bg-card shadow-2xl sm:rounded-[28px]"
       >
         <SafeImage
           src={photoUrl}
@@ -125,21 +134,27 @@ function InteractivePortraitCard({
           className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035]"
         />
 
-        {/* Subtle interactive specular glare */}
+        {/* Subtle interactive specular glare + ambient mobile sheen */}
         <motion.div
           aria-hidden="true"
           style={{ background: glareBackground }}
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         />
+        <motion.div
+          aria-hidden="true"
+          animate={{ x: ['-130%', '210%'] }}
+          transition={{ duration: 4.2, repeat: Infinity, repeatDelay: 5, ease: 'easeInOut' }}
+          className="pointer-events-none absolute inset-y-0 -left-10 w-20 -skew-x-[20deg] bg-gradient-to-r from-transparent via-white/15 to-transparent sm:hidden"
+        />
 
         {/* Clean editorial bottom scrim with caption */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/30 to-transparent sm:h-32"
         />
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-white">
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 text-white sm:p-6">
           <div>
-            <p className="font-display text-lg font-bold tracking-tight">{name}</p>
+            <p className="font-display text-base font-bold tracking-tight sm:text-lg">{name}</p>
             {location && (
               <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-light text-white/80">
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
@@ -217,30 +232,30 @@ export function About() {
       />
 
       {/* 1. Dramatic Animated Editorial Hero */}
-      <section className="relative overflow-hidden py-14 sm:py-20 lg:py-28">
+      <section className="relative overflow-hidden py-10 sm:py-20 lg:py-28">
         {/* Ambient background gradient drift (dark mode) */}
         <motion.div
           aria-hidden="true"
           animate={{ x: [0, 30, 0], y: [0, -20, 0], opacity: [0.22, 0.34, 0.22] }}
           transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute right-[-8%] top-[-6%] hidden h-[420px] w-[420px] rounded-full bg-gradient-to-br from-[#7621b0]/30 via-[#b600a8]/20 to-[#be4c00]/20 blur-[120px] dark:block"
+          className="pointer-events-none absolute right-[-8%] top-[-6%] hidden h-[300px] w-[300px] rounded-full bg-gradient-to-br from-[#7621b0]/30 via-[#b600a8]/20 to-[#be4c00]/20 blur-[100px] dark:block sm:h-[420px] sm:w-[420px] sm:blur-[120px]"
         />
 
-        {/* Subtle parallax floating 3D corner sculpture */}
+        {/* Subtle parallax floating 3D corner sculpture (mobile + desktop) */}
         <motion.div
           aria-hidden="true"
           style={{ y: heroDecorY }}
           animate={{ rotate: [0, 6, 0] }}
           transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-          className="decor-blend pointer-events-none absolute -right-10 top-8 hidden w-[160px] opacity-80 lg:block xl:right-[2%] xl:w-[210px]"
+          className="decor-blend pointer-events-none absolute -right-5 top-4 w-[86px] opacity-75 sm:-right-8 sm:top-8 sm:w-[140px] sm:opacity-80 lg:w-[175px] xl:right-[2%] xl:w-[210px]"
         >
           <img src={ABOUT_DECOR.torus} alt="" loading="lazy" className="h-auto w-full object-contain" />
         </motion.div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
             {/* Left: Interactive 3D-Tilt Portrait */}
-            <div className="mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+            <div className="mx-auto w-full max-w-[360px] sm:max-w-md lg:col-span-5 lg:max-w-none">
               <InteractivePortraitCard
                 photoUrl={profile.photoUrl}
                 name={profile.name}
@@ -256,14 +271,11 @@ export function About() {
                 transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
                 className="inline-flex w-fit items-center gap-2.5 text-xs font-medium uppercase tracking-[0.18em] text-muted"
               >
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#b600a8] opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b600a8]" />
-                </span>
+                <span aria-hidden="true" className="h-[1.5px] w-5 bg-gradient-to-r from-[#b600a8] to-[#be4c00]" />
                 <span>About Me</span>
               </motion.div>
 
-              <h1 className="mt-4 font-display text-[clamp(3.1rem,7.2vw,6.2rem)] font-black uppercase leading-[0.88] tracking-[-0.03em]">
+              <h1 className="mt-4 font-display text-[clamp(2.35rem,11vw,6.2rem)] font-black uppercase leading-[0.88] tracking-[-0.03em]">
                 <span className="block overflow-hidden">
                   <motion.span
                     initial={{ y: '105%', opacity: 0 }}
@@ -292,7 +304,7 @@ export function About() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.28, ease: EDITORIAL_EASE }}
-                className="mt-5 max-w-[54ch] font-display text-lg font-medium tracking-[-0.01em] text-ink/90 sm:text-xl"
+                className="mt-4 max-w-[54ch] font-display text-base font-medium tracking-[-0.01em] text-ink/90 sm:mt-5 sm:text-xl"
               >
                 {profile.tagline}
               </motion.p>
@@ -391,7 +403,7 @@ export function About() {
       {profile.personalJourney && (
         <section
           ref={journeyRef}
-          className="relative overflow-hidden border-y border-hairline bg-surface py-24 sm:py-32"
+          className="relative overflow-hidden border-y border-hairline bg-surface py-20 sm:py-32"
         >
           {/* Floating Parallax 3D Sculptures (visible in both dark & light themes via .decor-blend) */}
           <motion.div
@@ -399,7 +411,7 @@ export function About() {
             style={{ y: decorLeftY }}
             animate={{ rotate: [0, -5, 0] }}
             transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
-            className="decor-blend pointer-events-none absolute -left-8 top-[12%] z-0 w-[125px] sm:left-[2%] sm:w-[165px] lg:w-[215px]"
+            className="decor-blend pointer-events-none absolute -left-6 top-[6%] z-0 w-[86px] opacity-80 sm:left-[2%] sm:top-[12%] sm:w-[165px] sm:opacity-100 lg:w-[215px]"
           >
             <img src={ABOUT_DECOR.lunar} alt="" loading="lazy" className="h-auto w-full object-contain" />
           </motion.div>
@@ -409,16 +421,16 @@ export function About() {
             style={{ y: decorRightY }}
             animate={{ rotate: [0, 6, 0] }}
             transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
-            className="decor-blend pointer-events-none absolute -right-8 bottom-[12%] z-0 w-[125px] sm:right-[2%] sm:w-[170px] lg:w-[220px]"
+            className="decor-blend pointer-events-none absolute -right-6 bottom-[18%] z-0 w-[88px] opacity-80 sm:bottom-[12%] sm:right-[2%] sm:w-[170px] sm:opacity-100 lg:w-[220px]"
           >
             <img src={ABOUT_DECOR.poly} alt="" loading="lazy" className="h-auto w-full object-contain" />
           </motion.div>
 
-          <div className="relative z-10 mx-auto max-w-4xl px-6 text-center lg:px-8">
+          <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={SAFE_VIEWPORT}
               transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
               className="text-xs font-medium uppercase tracking-[0.2em] text-muted"
             >
@@ -427,31 +439,31 @@ export function About() {
 
             <motion.h2
               style={{ x: journeyTitleX }}
-              className="hero-gradient-text mt-3 font-display text-[clamp(2.8rem,9vw,7rem)] font-black uppercase leading-[0.88] tracking-[-0.03em]"
+              className="hero-gradient-text mt-3 font-display text-[clamp(2.25rem,10.5vw,7rem)] font-black uppercase leading-[0.88] tracking-[-0.03em]"
             >
               The Story
             </motion.h2>
 
-            <div className="mt-10 sm:mt-14">
+            <div className="mt-8 sm:mt-14">
               <ScrollRevealText
                 text={profile.personalJourney}
-                className="mx-auto max-w-[680px] text-center font-display text-[clamp(1.15rem,2.4vw,1.65rem)] font-medium leading-[1.6] text-ink"
+                className="mx-auto max-w-[680px] text-center font-display text-[clamp(1.06rem,3.6vw,1.65rem)] font-medium leading-[1.6] text-ink"
               />
             </div>
           </div>
 
           {/* Seamless Kinetic Values Ribbon */}
-          <div className="relative mt-20 overflow-hidden border-t border-hairline pt-7">
-            <div className="animate-marquee flex items-center gap-12 whitespace-nowrap">
+          <div className="relative mt-14 overflow-hidden border-t border-hairline pt-6 sm:mt-20 sm:pt-7">
+            <div className="animate-marquee flex items-center gap-8 whitespace-nowrap sm:gap-12">
               {[0, 1, 2, 3].map((copy) => (
-                <div key={copy} className="flex shrink-0 items-center gap-12">
+                <div key={copy} className="flex shrink-0 items-center gap-8 sm:gap-12">
                   {VALUES_TICKER.map((item, i) => (
-                    <span key={`${copy}-${item}`} className="flex items-center gap-12">
+                    <span key={`${copy}-${item}`} className="flex items-center gap-8 sm:gap-12">
                       <span
                         className={
                           i % 2 === 0
-                            ? 'font-display text-xl font-bold uppercase tracking-[0.06em] text-ink sm:text-2xl'
-                            : 'font-display text-xl font-bold uppercase tracking-[0.06em] text-transparent [-webkit-text-stroke:1px_var(--text-primary)] opacity-60 sm:text-2xl'
+                            ? 'font-display text-lg font-bold uppercase tracking-[0.06em] text-ink sm:text-2xl'
+                            : 'font-display text-lg font-bold uppercase tracking-[0.06em] text-transparent [-webkit-text-stroke:1px_var(--text-primary)] opacity-60 sm:text-2xl'
                         }
                       >
                         {item}
@@ -470,8 +482,8 @@ export function About() {
       )}
 
       {/* 3. Interactive Focus Areas & Disciplines Grid */}
-      <section className="relative py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <section className="relative py-16 sm:py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionTitle
               index="01"
@@ -482,7 +494,7 @@ export function About() {
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
+              viewport={SAFE_VIEWPORT}
               className="hidden h-12 w-12 items-center justify-center rounded-full border border-hairline text-muted md:flex"
               aria-hidden="true"
             >
@@ -495,7 +507,7 @@ export function About() {
             </motion.div>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 md:grid-cols-2 md:gap-6">
             {detailCards.map((card, i) => {
               const Icon = card.icon;
               const isActive = activeFocus === i;
@@ -504,11 +516,12 @@ export function About() {
                   key={card.label}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={SAFE_VIEWPORT}
                   transition={{ duration: 0.55, delay: i * 0.07, ease: EDITORIAL_EASE }}
                   onMouseEnter={() => setActiveFocus(i)}
                   onFocus={() => setActiveFocus(i)}
-                  className="group relative overflow-hidden rounded-[26px] border border-hairline bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-ink/45 sm:p-9"
+                  onClick={() => setActiveFocus(i)}
+                  className="group relative overflow-hidden rounded-[22px] border border-hairline bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-ink/45 sm:rounded-[26px] sm:p-9"
                 >
                   {isActive && (
                     <motion.span
@@ -520,18 +533,18 @@ export function About() {
                   )}
 
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition-transform duration-300 group-hover:scale-105 group-hover:border-ink/40">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition-transform duration-300 group-hover:scale-105 group-hover:border-ink/40 sm:h-12 sm:w-12">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <span className="font-display text-3xl font-black leading-none text-ink/15 transition-colors duration-300 group-hover:text-ink/40 tabular-nums">
+                    <span className="font-display text-2xl font-black leading-none text-ink/15 transition-colors duration-300 group-hover:text-ink/40 tabular-nums sm:text-3xl">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                   </div>
 
-                  <h3 className="mt-7 font-display text-xl font-bold uppercase tracking-[0.01em] text-ink">
+                  <h3 className="mt-6 font-display text-lg font-bold uppercase tracking-[0.01em] text-ink sm:mt-7 sm:text-xl">
                     {card.label}
                   </h3>
-                  <p className="mt-3 text-sm font-light leading-relaxed text-muted sm:text-[15px]">
+                  <p className="mt-2.5 text-sm font-light leading-relaxed text-muted sm:mt-3 sm:text-[15px]">
                     {card.text}
                   </p>
                 </motion.div>
@@ -542,8 +555,8 @@ export function About() {
       </section>
 
       {/* 4. Interactive Animated Background Summary */}
-      <section id="resume" className="relative border-t border-hairline bg-surface py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <section id="resume" className="relative border-t border-hairline bg-surface py-16 sm:py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <SectionTitle
               index="02"
@@ -554,7 +567,7 @@ export function About() {
 
             {/* Animated Segmented Tab Bar */}
             <div
-              className="flex flex-wrap items-center gap-1.5 rounded-full border border-hairline bg-card p-1.5"
+              className="grid w-full grid-cols-2 gap-1.5 rounded-2xl border border-hairline bg-card p-1.5 sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center sm:rounded-full"
               role="tablist"
               aria-label="Background summary view"
             >
@@ -567,7 +580,7 @@ export function About() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSummaryTab(tab.id)}
-                    className={`relative min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.08em] transition-colors sm:text-[13px] ${
+                    className={`relative min-h-[42px] shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.08em] transition-colors sm:min-h-[38px] sm:rounded-full sm:px-4 sm:text-[13px] ${
                       active ? 'text-canvas' : 'text-muted hover:text-ink'
                     }`}
                   >
@@ -576,7 +589,7 @@ export function About() {
                         layoutId="about-summary-tab"
                         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-ink"
+                        className="absolute inset-0 rounded-xl bg-ink sm:rounded-full"
                       />
                     )}
                     <span className="relative z-10">{tab.label}</span>
@@ -586,7 +599,7 @@ export function About() {
             </div>
           </div>
 
-          <div className="mt-10 rounded-[28px] border border-hairline bg-card p-7 sm:p-10">
+          <div className="mt-8 rounded-[24px] border border-hairline bg-card p-5 sm:mt-10 sm:rounded-[28px] sm:p-10">
             <AnimatePresence mode="wait">
               <motion.div
                 key={summaryTab}
@@ -596,7 +609,7 @@ export function About() {
                 transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
               >
                 {summaryTab === 'overview' && (
-                  <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+                  <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                     <div className="space-y-10 lg:col-span-8">
                       {/* Experience */}
                       <div>
@@ -604,12 +617,12 @@ export function About() {
                           <Briefcase className="h-4 w-4 text-muted" aria-hidden="true" />
                           Experience
                         </h3>
-                        <div className="relative mt-5 space-y-5 pl-6">
+                        <div className="relative mt-5 space-y-5 pl-5 sm:pl-6">
                           <motion.span
                             aria-hidden="true"
                             initial={{ scaleY: 0 }}
                             whileInView={{ scaleY: 1 }}
-                            viewport={{ once: true, amount: 0.1 }}
+                            viewport={SAFE_VIEWPORT}
                             transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
                             className="absolute bottom-1.5 left-0 top-1.5 w-px origin-top bg-hairline"
                           />
@@ -618,13 +631,13 @@ export function About() {
                               key={exp.id}
                               initial={{ opacity: 0, x: -10 }}
                               whileInView={{ opacity: 1, x: 0 }}
-                              viewport={{ once: true, amount: 0.2 }}
+                              viewport={SAFE_VIEWPORT}
                               transition={{ duration: 0.4, delay: idx * 0.05, ease: EDITORIAL_EASE }}
                               className="relative"
                             >
                               <span
                                 aria-hidden="true"
-                                className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-ink bg-card"
+                                className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-ink bg-card sm:-left-[29px]"
                               />
                               <div className="flex flex-wrap items-baseline justify-between gap-2">
                                 <p className="font-display text-base font-semibold text-ink">
@@ -649,12 +662,12 @@ export function About() {
                           <GraduationCap className="h-4 w-4 text-muted" aria-hidden="true" />
                           Education
                         </h3>
-                        <div className="relative mt-5 space-y-5 pl-6">
+                        <div className="relative mt-5 space-y-5 pl-5 sm:pl-6">
                           <motion.span
                             aria-hidden="true"
                             initial={{ scaleY: 0 }}
                             whileInView={{ scaleY: 1 }}
-                            viewport={{ once: true, amount: 0.1 }}
+                            viewport={SAFE_VIEWPORT}
                             transition={{ duration: 0.75, ease: EDITORIAL_EASE }}
                             className="absolute bottom-1.5 left-0 top-1.5 w-px origin-top bg-hairline"
                           />
@@ -663,13 +676,13 @@ export function About() {
                               key={edu.id}
                               initial={{ opacity: 0, x: -10 }}
                               whileInView={{ opacity: 1, x: 0 }}
-                              viewport={{ once: true, amount: 0.2 }}
+                              viewport={SAFE_VIEWPORT}
                               transition={{ duration: 0.4, delay: idx * 0.05, ease: EDITORIAL_EASE }}
                               className="relative"
                             >
                               <span
                                 aria-hidden="true"
-                                className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-ink bg-card"
+                                className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-ink bg-card sm:-left-[29px]"
                               />
                               <div className="flex flex-wrap items-baseline justify-between gap-2">
                                 <p className="font-display text-base font-semibold text-ink">
@@ -698,7 +711,7 @@ export function About() {
                               key={skill.id}
                               initial={{ opacity: 0, y: 8 }}
                               whileInView={{ opacity: 1, y: 0 }}
-                              viewport={{ once: true, amount: 0.1 }}
+                              viewport={SAFE_VIEWPORT}
                               transition={{ duration: 0.32, delay: Math.min(idx * 0.03, 0.3), ease: EDITORIAL_EASE }}
                               className="rounded-full border border-hairline px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink/60"
                             >
@@ -847,12 +860,12 @@ export function About() {
       </section>
 
       {/* 5. Closing Animated CTA */}
-      <section className="relative overflow-hidden border-t border-hairline bg-canvas px-6 py-24 text-center lg:py-32">
+      <section className="relative overflow-hidden border-t border-hairline bg-canvas px-4 py-20 text-center sm:px-6 lg:py-32">
         <motion.div
           aria-hidden="true"
           animate={{ y: [0, -14, 0], rotate: [0, 4, 0] }}
           transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          className="decor-blend pointer-events-none absolute -bottom-10 left-[3%] hidden w-[150px] opacity-80 lg:block xl:w-[190px]"
+          className="decor-blend pointer-events-none absolute -bottom-6 -left-3 w-[90px] opacity-75 sm:-bottom-10 sm:left-[3%] sm:w-[150px] sm:opacity-80 xl:w-[190px]"
         >
           <img src={ABOUT_DECOR.blocks} alt="" loading="lazy" className="h-auto w-full object-contain" />
         </motion.div>
@@ -861,27 +874,27 @@ export function About() {
           <motion.h2
             initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={SAFE_VIEWPORT}
             transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
-            className="hero-gradient-text font-display text-[clamp(2.5rem,7vw,5.75rem)] font-black uppercase leading-[0.9] tracking-[-0.025em]"
+            className="hero-gradient-text font-display text-[clamp(2.15rem,8.5vw,5.75rem)] font-black uppercase leading-[0.9] tracking-[-0.025em]"
           >
             Let’s build what’s next.
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={SAFE_VIEWPORT}
             transition={{ duration: 0.55, delay: 0.1, ease: EDITORIAL_EASE }}
-            className="mx-auto mt-5 max-w-[48ch] text-base font-light leading-relaxed text-muted sm:text-lg"
+            className="mx-auto mt-4 max-w-[48ch] text-sm font-light leading-relaxed text-muted sm:mt-5 sm:text-lg"
           >
             Available for web &amp; app projects, creative collaborations, and educational initiatives.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={SAFE_VIEWPORT}
             transition={{ duration: 0.55, delay: 0.18, ease: EDITORIAL_EASE }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-5"
+            className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:mt-10 sm:gap-5"
           >
             <Link
               to="/contact"

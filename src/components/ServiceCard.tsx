@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import type { ServiceItem } from '../types/portfolio';
 import { IconByName } from './IconByName';
-import { EDITORIAL_EASE } from './PageTransition';
+import { EDITORIAL_EASE, SAFE_VIEWPORT } from './PageTransition';
 
 export function ServiceCard({ service, index = 0 }: { service: ServiceItem; index?: number }) {
   const num = String(index + 1).padStart(2, '0');
@@ -12,7 +12,7 @@ export function ServiceCard({ service, index = 0 }: { service: ServiceItem; inde
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={SAFE_VIEWPORT}
       transition={{ duration: 0.44, delay: Math.min(index * 0.05, 0.25), ease: EDITORIAL_EASE }}
       className="group flex flex-col justify-between rounded-[24px] border border-hairline bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-ink/55 sm:p-7"
     >

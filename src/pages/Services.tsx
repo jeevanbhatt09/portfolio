@@ -16,8 +16,8 @@ export function Services() {
   const { services } = usePortfolio();
 
   return (
-    <PageTransition className="bg-canvas py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-12 sm:py-16 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionTitle
           as="h1"
           eyebrow="Services"
@@ -25,14 +25,14 @@ export function Services() {
           description="Practical creative and technical services tailored for individuals, educators, creators, and growing brands."
         />
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-9 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service, idx) => (
             <ServiceCard key={service.id} service={service} index={idx} />
           ))}
         </div>
 
         {/* Bottom Collaboration Band */}
-        <Reveal className="mt-16 flex flex-col items-start justify-between gap-6 rounded-[24px] border border-hairline bg-surface p-8 sm:flex-row sm:items-center lg:p-10">
+        <Reveal className="mt-12 flex flex-col items-start justify-between gap-6 rounded-[24px] border border-hairline bg-surface p-5 sm:mt-16 sm:flex-row sm:items-center sm:p-8 lg:p-10">
           <div className="max-w-xl">
             <h2 className="font-display text-2xl font-bold text-ink">
               Need something tailored to your project?

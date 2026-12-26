@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
+import { SAFE_VIEWPORT } from './PageTransition';
 import type { ArticleItem, ProjectItem, ServiceItem, SkillItem } from '../types/portfolio';
 
 interface KineticReelShowcaseProps {
@@ -69,29 +70,29 @@ export function KineticReelShowcase({
     if (prefersReduced) return;
 
     let rafId = 0;
+    const startTime = performance.now();
 
-    const update = () => {
-      rafId = 0;
+    const tick = (now: number) => {
       const section = sectionRef.current;
       const r1 = row1Ref.current;
       const r2 = row2Ref.current;
-      if (!section || !r1 || !r2) return;
-
-      const rect = section.getBoundingClientRect();
-      const progress = window.innerHeight - rect.top;
-      const shift = progress * 0.22;
-      r1.style.transform = `translate3d(${(-shift * 0.9 - 40).toFixed(1)}px, 0, 0)`;
-      r2.style.transform = `translate3d(${(shift * 0.9 - 220).toFixed(1)}px, 0, 0)`;
+      if (section && r1 && r2) {
+        const rect = section.getBoundingClientRect();
+        const isNearViewport = rect.bottom > -200 && rect.top < window.innerHeight + 200;
+        if (isNearViewport) {
+          const elapsed = (now - startTime) / 1000;
+          const progress = window.innerHeight - rect.top;
+          const ambientShift = (elapsed * 18) % 360;
+          const shift = progress * 0.22 + ambientShift;
+          r1.style.transform = `translate3d(${(-shift * 0.9 - 40).toFixed(1)}px, 0, 0)`;
+          r2.style.transform = `translate3d(${(shift * 0.9 - 420).toFixed(1)}px, 0, 0)`;
+        }
+      }
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    rafId = window.requestAnimationFrame(tick);
     return () => {
-      window.removeEventListener('scroll', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
@@ -128,7 +129,7 @@ export function KineticReelShowcase({
     <section
       ref={sectionRef}
       aria-label="Core disciplines and portfolio overview"
-      className="relative overflow-hidden border-y border-hairline bg-canvas py-16 sm:py-24 lg:py-28"
+      className="relative overflow-hidden border-y border-hairline bg-canvas py-14 sm:py-24 lg:py-28"
     >
       {/* Subtle architectural center glow (dark mode only) */}
       <div
@@ -140,27 +141,27 @@ export function KineticReelShowcase({
       <div className="relative space-y-2 overflow-hidden sm:space-y-3">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[var(--bg)] to-transparent sm:w-32 lg:w-44"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[var(--bg)] to-transparent sm:w-32 lg:w-44"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[var(--bg)] to-transparent sm:w-32 lg:w-44"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[var(--bg)] to-transparent sm:w-32 lg:w-44"
         />
 
         <div
           ref={row1Ref}
           style={{ transform: 'translate3d(-40px, 0, 0)' }}
-          className="flex w-max items-center gap-8 whitespace-nowrap will-change-transform sm:gap-12"
+          className="flex w-max items-center gap-6 whitespace-nowrap will-change-transform sm:gap-12"
         >
           {[0, 1, 2].map((dup) => (
-            <div key={`r1-${dup}`} className="flex shrink-0 items-center gap-8 sm:gap-12">
+            <div key={`r1-${dup}`} className="flex shrink-0 items-center gap-6 sm:gap-12">
               {ROW_ONE_WORDS.map((word, idx) => (
-                <span key={`${dup}-${word}`} className="flex items-center gap-8 sm:gap-12">
+                <span key={`${dup}-${word}`} className="flex items-center gap-6 sm:gap-12">
                   <span
                     className={
                       idx % 2 === 0
-                        ? 'font-display text-[clamp(2rem,5.2vw,4.5rem)] font-black uppercase leading-none tracking-[-0.03em] text-ink'
-                        : 'font-display text-[clamp(2rem,5.2vw,4.5rem)] font-black uppercase leading-none tracking-[-0.03em] text-transparent [-webkit-text-stroke:1.25px_var(--text-primary)] opacity-55'
+                        ? 'font-display text-[clamp(1.65rem,5.2vw,4.5rem)] font-black uppercase leading-none tracking-[-0.03em] text-ink'
+                        : 'font-display text-[clamp(1.65rem,5.2vw,4.5rem)] font-black uppercase leading-none tracking-[-0.03em] text-transparent [-webkit-text-stroke:1.25px_var(--text-primary)] opacity-55'
                     }
                   >
                     {word}
@@ -177,25 +178,25 @@ export function KineticReelShowcase({
 
         <div
           ref={row2Ref}
-          style={{ transform: 'translate3d(-220px, 0, 0)' }}
-          className="flex w-max items-center gap-8 whitespace-nowrap will-change-transform sm:gap-12"
+          style={{ transform: 'translate3d(-420px, 0, 0)' }}
+          className="flex w-max items-center gap-6 whitespace-nowrap will-change-transform sm:gap-12"
         >
           {[0, 1, 2].map((dup) => (
-            <div key={`r2-${dup}`} className="flex shrink-0 items-center gap-8 sm:gap-12">
+            <div key={`r2-${dup}`} className="flex shrink-0 items-center gap-6 sm:gap-12">
               {ROW_TWO_WORDS.map((word, idx) => (
-                <span key={`${dup}-${word}`} className="flex items-center gap-8 sm:gap-12">
+                <span key={`${dup}-${word}`} className="flex items-center gap-6 sm:gap-12">
                   <span
                     className={
                       idx % 2 === 1
-                        ? 'hero-gradient-text font-display text-[clamp(2rem,5.2vw,4.5rem)] font-black uppercase leading-none tracking-[-0.03em]'
-                        : 'font-display text-[clamp(2rem,5.2vw,4.5rem)] font-black uppercase leading-none tracking-[-0.03em] text-transparent [-webkit-text-stroke:1.25px_var(--text-primary)] opacity-45'
+                        ? 'hero-gradient-text font-display text-[clamp(1.65rem,5.2vw,4.5rem)] font-black uppercase leading-none tracking-[-0.03em]'
+                        : 'font-display text-[clamp(1.65rem,5.2vw,4.5rem)] font-black uppercase leading-none tracking-[-0.03em] text-transparent [-webkit-text-stroke:1.25px_var(--text-primary)] opacity-45'
                     }
                   >
                     {word}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-8 rounded-full bg-hairline"
+                    className="h-1.5 w-6 rounded-full bg-hairline sm:w-8"
                   />
                 </span>
               ))}
@@ -205,22 +206,22 @@ export function KineticReelShowcase({
       </div>
 
       {/* 2. Live Hairline Portfolio Ledger */}
-      <div className="relative mx-auto mt-16 max-w-[1440px] px-5 sm:mt-20 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-2 divide-y divide-hairline border-y border-hairline sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <div className="relative mx-auto mt-12 max-w-[1440px] px-4 sm:mt-20 sm:px-8 lg:px-10">
+        <div className="grid grid-cols-2 divide-x divide-y divide-hairline border-y border-hairline sm:grid-cols-4 sm:divide-y-0">
           {stats.map((item, i) => (
             <motion.div
               key={item.label}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={SAFE_VIEWPORT}
               transition={{ duration: 0.5, delay: i * 0.06, ease: EASE_OUT }}
             >
               <Link
                 to={item.to}
-                className="group flex h-full flex-col justify-between gap-4 p-6 transition-colors duration-200 hover:bg-surface sm:p-8"
+                className="group flex h-full flex-col justify-between gap-3 p-4 transition-colors duration-200 hover:bg-surface sm:gap-4 sm:p-6 md:p-8"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-display text-xs font-medium uppercase tracking-[0.16em] text-muted">
+                  <span className="font-display text-[10px] font-medium uppercase tracking-[0.14em] text-muted sm:text-xs sm:tracking-[0.16em]">
                     {item.label}
                   </span>
                   <ArrowUpRight
@@ -229,10 +230,10 @@ export function KineticReelShowcase({
                   />
                 </div>
                 <div>
-                  <p className="hero-gradient-text font-display text-[clamp(2.4rem,4.5vw,3.75rem)] font-black leading-none tracking-[-0.03em] tabular-nums">
+                  <p className="hero-gradient-text font-display text-[clamp(2rem,5vw,3.75rem)] font-black leading-none tracking-[-0.03em] tabular-nums">
                     {item.value}
                   </p>
-                  <p className="mt-2 text-xs font-light text-muted">{item.hint}</p>
+                  <p className="mt-1.5 text-[11px] font-light text-muted sm:mt-2 sm:text-xs">{item.hint}</p>
                 </div>
               </Link>
             </motion.div>
@@ -240,7 +241,7 @@ export function KineticReelShowcase({
         </div>
 
         {/* 3. Interactive 3-Pillar Focus Row with Shared Animated Highlight */}
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 md:grid-cols-3 md:gap-5">
           {CRAFT_PILLARS.map((pillar, i) => {
             const isActive = activePillar === pillar.index;
             return (
@@ -248,14 +249,15 @@ export function KineticReelShowcase({
                 key={pillar.index}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: 0.1 + i * 0.08, ease: EASE_OUT }}
+                viewport={SAFE_VIEWPORT}
+                transition={{ duration: 0.55, delay: 0.08 + i * 0.07, ease: EASE_OUT }}
               >
                 <Link
                   to={pillar.to}
                   onMouseEnter={() => setActivePillar(pillar.index)}
                   onFocus={() => setActivePillar(pillar.index)}
-                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[24px] border border-hairline bg-card/60 p-6 transition-colors duration-300 hover:border-ink/45 sm:p-7"
+                  onClick={() => setActivePillar(pillar.index)}
+                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] border border-hairline bg-card/60 p-5 transition-colors duration-300 hover:border-ink/45 sm:rounded-[24px] sm:p-7"
                 >
                   {isActive && (
                     <motion.span
@@ -276,15 +278,15 @@ export function KineticReelShowcase({
                         aria-hidden="true"
                       />
                     </div>
-                    <h3 className="mt-5 font-display text-2xl font-bold uppercase tracking-[-0.02em] text-ink">
+                    <h3 className="mt-4 font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink sm:mt-5 sm:text-2xl">
                       {pillar.title}
                     </h3>
-                    <p className="mt-2.5 text-sm font-light leading-relaxed text-muted">
+                    <p className="mt-2 text-sm font-light leading-relaxed text-muted sm:mt-2.5">
                       {pillar.summary}
                     </p>
                   </div>
 
-                  <p className="mt-6 border-t border-hairline pt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-ink/70">
+                  <p className="mt-5 border-t border-hairline pt-3.5 text-[11px] font-medium uppercase tracking-[0.12em] text-ink/70 sm:mt-6 sm:pt-4">
                     {pillar.meta}
                   </p>
                 </Link>

@@ -119,11 +119,11 @@ export function ArticleDetails() {
   };
 
   return (
-    <PageTransition className="bg-canvas py-14 lg:py-20">
-      <article className="mx-auto max-w-4xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-10 sm:py-14 lg:py-20">
+      <article className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <Link
           to="/blog"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           All Articles
@@ -142,11 +142,11 @@ export function ArticleDetails() {
             <span className="tabular-nums">{article.readTimeMinutes || 1} min read</span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink sm:text-5xl">
             {article.title}
           </h1>
 
-          <p className="mt-5 text-lg leading-relaxed text-muted">{article.excerpt}</p>
+          <p className="mt-4 text-base leading-relaxed text-muted sm:mt-5 sm:text-lg">{article.excerpt}</p>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-hairline py-4 text-sm">
             <span className="text-muted">
@@ -155,7 +155,7 @@ export function ArticleDetails() {
             <button
               type="button"
               onClick={handleCopyLink}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-hairline bg-card px-4 text-xs font-medium text-ink transition-colors hover:border-ink/60"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-card px-4 text-xs font-medium text-ink transition-colors hover:border-ink/60"
             >
               {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
               {copiedLink ? 'Link Copied' : 'Copy Link'}

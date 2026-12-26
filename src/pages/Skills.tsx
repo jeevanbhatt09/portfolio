@@ -34,8 +34,8 @@ export function Skills() {
   }, [curatedSkills, selected]);
 
   return (
-    <PageTransition className="bg-canvas py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-12 sm:py-16 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionTitle
           as="h1"
           eyebrow="Capabilities"
@@ -45,7 +45,7 @@ export function Skills() {
 
         {/* Animated Category Filter Bar */}
         <div
-          className="mt-10 flex flex-wrap items-center gap-2 border-y border-hairline py-4"
+          className="mt-8 flex flex-wrap items-center gap-2 border-y border-hairline py-4 sm:mt-10"
           role="group"
           aria-label="Filter skills by category"
         >
@@ -61,7 +61,7 @@ export function Skills() {
                 key={category}
                 type="button"
                 onClick={() => setSelected(category)}
-                className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                className={`relative min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                   active ? 'text-canvas' : 'text-muted hover:text-ink'
                 }`}
               >

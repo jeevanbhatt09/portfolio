@@ -9,15 +9,56 @@ import {
 import { usePortfolio } from '../context/PortfolioContext';
 import { SafeImage } from './SafeImage';
 
-const REST_RIBBON_LENGTH = 108;
-const BASE_RIBBON_WIDTH = 30;
-const CLASP_HEIGHT = 60;
-const CLASP_WIDTH = 49;
-// Distance in px from upper loop center (y=11) to lower ring center (y=70) in 64x78 viewBox
-const CLASP_LOOP_TO_RING = ((70 - 11) / 78) * CLASP_HEIGHT;
-const CLASP_TOP_OFFSET = (11 / 78) * CLASP_HEIGHT;
+interface RibbonMetrics {
+  restLength: number;
+  baseWidth: number;
+  claspWidth: number;
+  claspHeight: number;
+  claspLoopToRing: number;
+  claspTopOffset: number;
+}
 
-function buildRibbonGeometry(ax: number, ay: number, bx: number, by: number) {
+function getMetricsForWidth(viewportWidth: number): RibbonMetrics {
+  if (viewportWidth < 640) {
+    const claspHeight = 36;
+    return {
+      restLength: 56,
+      baseWidth: 18,
+      claspHeight,
+      claspWidth: (49 / 60) * claspHeight,
+      claspLoopToRing: ((70 - 11) / 78) * claspHeight,
+      claspTopOffset: (11 / 78) * claspHeight,
+    };
+  }
+  if (viewportWidth < 1024) {
+    const claspHeight = 50;
+    return {
+      restLength: 88,
+      baseWidth: 25,
+      claspHeight,
+      claspWidth: (49 / 60) * claspHeight,
+      claspLoopToRing: ((70 - 11) / 78) * claspHeight,
+      claspTopOffset: (11 / 78) * claspHeight,
+    };
+  }
+  const claspHeight = 60;
+  return {
+    restLength: 108,
+    baseWidth: 30,
+    claspHeight,
+    claspWidth: 49,
+    claspLoopToRing: ((70 - 11) / 78) * claspHeight,
+    claspTopOffset: (11 / 78) * claspHeight,
+  };
+}
+
+function buildRibbonGeometry(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  metrics: RibbonMetrics,
+) {
   const dx = bx - ax;
   const dy = by - ay;
   const len = Math.max(1, Math.hypot(dx, dy));
@@ -27,8 +68,10 @@ function buildRibbonGeometry(ax: number, ay: number, bx: number, by: number) {
   const ny = ux;
 
   // Authentic rubber-band necking: thins cleanly under long stretch, stays crisp & readable
-  const stretchRatio = REST_RIBBON_LENGTH / Math.max(55, len);
-  const w = Math.max(10, Math.min(34, BASE_RIBBON_WIDTH * Math.pow(stretchRatio, 0.36)));
+  const stretchRatio = metrics.restLength / Math.max(40, len);
+  const minW = Math.max(6, metrics.baseWidth * 0.33);
+  const maxW = metrics.baseWidth * 1.14;
+  const w = Math.max(minW, Math.min(maxW, metrics.baseWidth * Math.pow(stretchRatio, 0.36)));
   const hw = w / 2;
 
   const p1x = ax - nx * hw;
@@ -52,8 +95,8 @@ function buildRibbonGeometry(ax: number, ay: number, bx: number, by: number) {
     points: `${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)} ${p3x.toFixed(1)},${p3y.toFixed(1)} ${p4x.toFixed(1)},${p4y.toFixed(1)}`,
     leftEdge: { x1: p1x, y1: p1y, x2: p4x, y2: p4y },
     rightEdge: { x1: p2x, y1: p2y, x2: p3x, y2: p3y },
-    rx: bx + ux * CLASP_LOOP_TO_RING,
-    ry: by + uy * CLASP_LOOP_TO_RING,
+    rx: bx + ux * metrics.claspLoopToRing,
+    ry: by + uy * metrics.claspLoopToRing,
     angleDeg: (-Math.atan2(dx, dy) * 180) / Math.PI,
   };
 }
@@ -89,15 +132,22 @@ export function FloatingIDCard() {
   const swayX = useMotionValue(0);
   const swayY = useMotionValue(0);
 
-  // Track anchor position cleanly across viewport resizes
+  // Track anchor position cleanly across viewport resizes (mobile, tablet, desktop)
   useEffect(() => {
     const updateAnchor = () => {
       const el = overlayRef.current;
       if (!el) return;
       const w = el.clientWidth || window.innerWidth;
-      const rightPad = w >= 1280 ? 156 : w >= 1024 ? 136 : 112;
+      const rightPad =
+        w < 640
+          ? Math.max(66, Math.round(w * 0.175))
+          : w >= 1280
+            ? 156
+            : w >= 1024
+              ? 136
+              : 112;
       setAnchor({
-        ax: Math.max(120, w - rightPad),
+        ax: Math.max(68, w - rightPad),
         ay: 0,
         width: w,
       });
@@ -112,6 +162,9 @@ export function FloatingIDCard() {
       window.removeEventListener('resize', updateAnchor);
     };
   }, []);
+
+  const metrics = getMetricsForWidth(anchor.width);
+  const isCompact = anchor.width < 640;
 
   // Respect prefers-reduced-motion
   useEffect(() => {
@@ -129,8 +182,9 @@ export function FloatingIDCard() {
       setEntered(true);
       return;
     }
-    pullX.set(95);
-    pullY.set(-340);
+    const mobile = window.innerWidth < 640;
+    pullX.set(mobile ? 48 : 95);
+    pullY.set(mobile ? -210 : -340);
     const tx = animate(pullX, 0, {
       type: 'spring',
       stiffness: 60,
@@ -167,16 +221,17 @@ export function FloatingIDCard() {
 
     let raf = 0;
     const start = performance.now();
+    const amplitude = anchor.width < 640 ? 5.5 : 9;
     const tick = (now: number) => {
       const t = (now - start) / 1000;
-      const sx = Math.sin(t * 0.95) * 9;
+      const sx = Math.sin(t * 0.95) * amplitude;
       swayX.set(sx);
       swayY.set(-Math.abs(sx) * 0.14);
       raf = window.requestAnimationFrame(tick);
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
-  }, [reducedMotion, isDragging, isHovered, entered, swayX, swayY]);
+  }, [reducedMotion, isDragging, isHovered, entered, anchor.width, swayX, swayY]);
 
   // Direct DOM refs for zero-lag, pixel-sharp vector SVG ribbon + welded clasp/card geometry
   const polygonRef = useRef<SVGPolygonElement>(null);
@@ -191,9 +246,10 @@ export function FloatingIDCard() {
     const syncGeometry = () => {
       const ax = anchor.ax;
       const ay = anchor.ay;
+      const currentMetrics = getMetricsForWidth(anchor.width);
       const bx = ax + pullX.get() + swayX.get();
-      const by = Math.max(12, ay + REST_RIBBON_LENGTH + pullY.get() + swayY.get());
-      const g = buildRibbonGeometry(ax, ay, bx, by);
+      const by = Math.max(12, ay + currentMetrics.restLength + pullY.get() + swayY.get());
+      const g = buildRibbonGeometry(ax, ay, bx, by, currentMetrics);
 
       if (polygonRef.current) {
         polygonRef.current.setAttribute('points', g.points);
@@ -219,11 +275,10 @@ export function FloatingIDCard() {
 
       // Clasp upper metal loop center welded EXACTLY to (bx, by)
       if (claspLayerRef.current) {
-        claspLayerRef.current.style.transform = `translate3d(${(bx - CLASP_WIDTH / 2).toFixed(1)}px, ${(by - CLASP_TOP_OFFSET).toFixed(1)}px, 0) rotate(${g.angleDeg.toFixed(2)}deg)`;
+        claspLayerRef.current.style.transform = `translate3d(${(bx - currentMetrics.claspWidth / 2).toFixed(1)}px, ${(by - currentMetrics.claspTopOffset).toFixed(1)}px, 0) rotate(${g.angleDeg.toFixed(2)}deg)`;
       }
 
       // ID card top punch slot welded EXACTLY to clasp lower ring (rx, ry)
-      // Natural gravity feel: card follows a gentle fraction of the strap angle so it stays readable
       const cardAngle = Math.max(-28, Math.min(28, g.angleDeg * 0.42));
       if (cardLayerRef.current) {
         cardLayerRef.current.style.transform = `translate3d(${g.rx.toFixed(1)}px, ${g.ry.toFixed(1)}px, 0) translateX(-50%) rotate(${cardAngle.toFixed(2)}deg)`;
@@ -258,11 +313,11 @@ export function FloatingIDCard() {
       // Reach ANY point/corner of the home page with subtle silky rubber tension
       const targetX = drag.basePullX + deltaX;
       const targetY = drag.basePullY + deltaY;
-      const minX = -(anchor.ax - 44);
-      const maxX = anchor.width - anchor.ax - 44;
+      const minX = -(anchor.ax - (anchor.width < 640 ? 28 : 44));
+      const maxX = anchor.width - anchor.ax - (anchor.width < 640 ? 28 : 44);
 
       pullX.set(Math.max(minX, Math.min(maxX, targetX)));
-      pullY.set(Math.max(-96, targetY));
+      pullY.set(Math.max(anchor.width < 640 ? -48 : -96, targetY));
     };
 
     const onUp = (e: PointerEvent) => {
@@ -319,7 +374,7 @@ export function FloatingIDCard() {
   });
 
   const handleCardPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (reducedMotion || e.button !== 0) return;
+    if (reducedMotion || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
     animXRef.current?.stop();
     animYRef.current?.stop();
@@ -339,7 +394,7 @@ export function FloatingIDCard() {
   };
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (reducedMotion || isDragging) return;
+    if (reducedMotion || isDragging || e.pointerType === 'touch') return;
     const rect = e.currentTarget.getBoundingClientRect();
     mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
     mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -361,7 +416,7 @@ export function FloatingIDCard() {
     <div
       ref={overlayRef}
       aria-label={`${profile.name || 'Jeevan Bhatt'} interactive ID card`}
-      className="pointer-events-none absolute inset-0 z-40 hidden overflow-visible md:block"
+      className="pointer-events-none absolute inset-0 z-40 overflow-visible"
     >
       {/* Razor-Sharp Infinite Vector Woven Elastic Ribbon Overlay (Zero Pixelation at Any Angle or Length) */}
       <svg
@@ -384,7 +439,7 @@ export function FloatingIDCard() {
         </defs>
 
         {/* Top mounting anchor bracket */}
-        <g transform={`translate(${anchor.ax}, ${anchor.ay})`}>
+        <g transform={`translate(${anchor.ax}, ${anchor.ay}) scale(${isCompact ? 0.65 : 1})`}>
           <rect
             x="-20"
             y="-4"
@@ -403,7 +458,7 @@ export function FloatingIDCard() {
         <g>
           <polygon
             ref={polygonRef}
-            points={`${anchor.ax - 15},0 ${anchor.ax + 15},0 ${anchor.ax + 15},${REST_RIBBON_LENGTH} ${anchor.ax - 15},${REST_RIBBON_LENGTH}`}
+            points={`${anchor.ax - metrics.baseWidth / 2},0 ${anchor.ax + metrics.baseWidth / 2},0 ${anchor.ax + metrics.baseWidth / 2},${metrics.restLength} ${anchor.ax - metrics.baseWidth / 2},${metrics.restLength}`}
             fill="url(#lanyardWeavePattern)"
           />
           <line ref={leftEdgeRef} stroke="rgba(12,12,12,0.22)" strokeWidth="1.4" strokeLinecap="round" />
@@ -423,9 +478,9 @@ export function FloatingIDCard() {
         ref={claspLayerRef}
         aria-hidden="true"
         style={{
-          width: `${CLASP_WIDTH}px`,
-          height: `${CLASP_HEIGHT}px`,
-          transformOrigin: `center ${CLASP_TOP_OFFSET}px`,
+          width: `${metrics.claspWidth}px`,
+          height: `${metrics.claspHeight}px`,
+          transformOrigin: `center ${metrics.claspTopOffset}px`,
         }}
         className="pointer-events-none absolute left-0 top-0 will-change-transform"
       >
@@ -502,7 +557,7 @@ export function FloatingIDCard() {
               setSwirlCount((c) => c + 1);
             }
           }}
-          aria-label="Drag to stretch ID card anywhere on the page or click to swirl"
+          aria-label="Drag to stretch ID card anywhere on the page or tap to swirl"
           title="Drag anywhere · Click to spin"
           initial={reducedMotion ? { rotateY: 0 } : { rotateY: 540, scale: 0.9 }}
           animate={
@@ -510,7 +565,7 @@ export function FloatingIDCard() {
               ? { rotateY: 0, scale: 1 }
               : {
                   rotateY: swirlCount * 360,
-                  scale: isDragging ? 1.03 : isHovered ? 1.035 : 1,
+                  scale: isDragging ? 1.04 : isHovered ? 1.035 : 1,
                 }
           }
           transition={
@@ -526,43 +581,43 @@ export function FloatingIDCard() {
                   scale: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
                 }
           }
-          className={`pointer-events-auto -mt-[13px] touch-none select-none border-0 bg-transparent p-0 text-left [transform-style:preserve-3d] focus-visible:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink lg:-mt-[15px] ${
+          className={`pointer-events-auto -mt-[8px] touch-none select-none border-0 bg-transparent p-0 text-left [transform-style:preserve-3d] focus-visible:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink sm:-mt-[11px] md:-mt-[13px] lg:-mt-[15px] ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
           <motion.div
             style={reducedMotion ? undefined : { rotateX: tiltX, rotateY: tiltY }}
-            className="relative w-[178px] rounded-[18px] border border-white/55 bg-gradient-to-br from-white/32 via-white/14 to-white/24 p-[9px] shadow-[0_26px_65px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.75)] backdrop-blur-md lg:w-[214px] lg:rounded-[20px] lg:p-[11px] xl:w-[228px]"
+            className="relative w-[106px] rounded-[13px] border border-white/55 bg-gradient-to-br from-white/32 via-white/14 to-white/24 p-[5px] shadow-[0_20px_50px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.75)] backdrop-blur-md sm:w-[152px] sm:rounded-[16px] sm:p-[8px] md:w-[178px] md:rounded-[18px] md:p-[9px] lg:w-[214px] lg:rounded-[20px] lg:p-[11px] xl:w-[228px]"
           >
             {/* Plastic sleeve top punch holes & lanyard slot */}
-            <div className="mb-2 flex items-center justify-center gap-3 px-2 pt-0.5 lg:mb-2.5 lg:gap-4">
-              <span className="h-3 w-3 rounded-full border border-white/70 bg-black/25 shadow-[inset_0_1px_3px_rgba(0,0,0,0.45)] lg:h-3.5 lg:w-3.5" />
-              <span className="h-3 w-10 rounded-full border border-white/75 bg-black/25 shadow-[inset_0_1px_3px_rgba(0,0,0,0.45)] lg:h-3.5 lg:w-12" />
-              <span className="h-3 w-3 rounded-full border border-white/70 bg-black/25 shadow-[inset_0_1px_3px_rgba(0,0,0,0.45)] lg:h-3.5 lg:w-3.5" />
+            <div className="mb-1 flex items-center justify-center gap-1.5 px-1 pt-0.5 sm:mb-2 sm:gap-3 sm:px-2 lg:mb-2.5 lg:gap-4">
+              <span className="h-1.5 w-1.5 rounded-full border border-white/70 bg-black/25 shadow-[inset_0_1px_3px_rgba(0,0,0,0.45)] sm:h-2.5 sm:w-2.5 md:h-3 md:w-3 lg:h-3.5 lg:w-3.5" />
+              <span className="h-1.5 w-6 rounded-full border border-white/75 bg-black/25 shadow-[inset_0_1px_3px_rgba(0,0,0,0.45)] sm:h-2.5 sm:w-8 md:h-3 md:w-10 lg:h-3.5 lg:w-12" />
+              <span className="h-1.5 w-1.5 rounded-full border border-white/70 bg-black/25 shadow-[inset_0_1px_3px_rgba(0,0,0,0.45)] sm:h-2.5 sm:w-2.5 md:h-3 md:w-3 lg:h-3.5 lg:w-3.5" />
             </div>
 
             {/* Crisp White Printed Card Insert */}
-            <div className="relative overflow-hidden rounded-[12px] bg-[#f7f8fa] px-3.5 pb-4 pt-3.5 text-[#0c0c0c] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] lg:rounded-[14px] lg:px-4 lg:pb-5 lg:pt-4">
+            <div className="relative overflow-hidden rounded-[8px] bg-[#f7f8fa] px-2 pb-2 pt-2 text-[#0c0c0c] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] sm:rounded-[11px] sm:px-3 sm:pb-3.5 sm:pt-3 md:rounded-[12px] md:px-3.5 md:pb-4 md:pt-3.5 lg:rounded-[14px] lg:px-4 lg:pb-5 lg:pt-4">
               {/* Top Title + Year */}
-              <div className="flex items-start justify-between gap-2">
-                <div className="font-display text-[1.15rem] font-black uppercase leading-[0.88] tracking-[-0.03em] text-[#0c0c0c] lg:text-[1.42rem]">
+              <div className="flex items-start justify-between gap-1 sm:gap-2">
+                <div className="font-display text-[0.68rem] font-black uppercase leading-[0.88] tracking-[-0.03em] text-[#0c0c0c] sm:text-[1rem] md:text-[1.15rem] lg:text-[1.42rem]">
                   <span className="block">Creator</span>
                   <span className="block">Card</span>
                 </div>
-                <span className="mt-1 font-display text-[10px] font-bold tracking-[0.04em] text-[#0c0c0c] tabular-nums lg:text-[11px]">
+                <span className="mt-0.5 font-display text-[7px] font-bold tracking-[0.04em] text-[#0c0c0c] tabular-nums sm:mt-1 sm:text-[9px] md:text-[10px] lg:text-[11px]">
                   {year}
                 </span>
               </div>
 
               {/* Divider + Role */}
-              <div className="mt-2 border-t border-[#0c0c0c] pt-1.5">
-                <p className="truncate font-display text-[7.5px] font-semibold uppercase tracking-[0.08em] text-[#0c0c0c]/85 lg:text-[8.5px]">
+              <div className="mt-1 border-t border-[#0c0c0c] pt-0.5 sm:mt-2 sm:pt-1.5">
+                <p className="truncate font-display text-[5px] font-semibold uppercase tracking-[0.06em] text-[#0c0c0c]/85 sm:text-[7px] md:text-[7.5px] lg:text-[8.5px]">
                   Developer // Designer
                 </p>
               </div>
 
               {/* Portrait inside badge */}
-              <div className="mx-auto my-3 w-[68%] overflow-hidden rounded-lg bg-[#e5e8ec] shadow-[0_2px_8px_rgba(0,0,0,0.12)] lg:my-3.5">
+              <div className="mx-auto my-1.5 w-[70%] overflow-hidden rounded-md bg-[#e5e8ec] shadow-[0_2px_8px_rgba(0,0,0,0.12)] sm:my-2.5 sm:w-[68%] sm:rounded-lg lg:my-3.5">
                 <div className="aspect-[4/5] w-full">
                   <SafeImage
                     src={profile.photoUrl}
@@ -575,22 +630,22 @@ export function FloatingIDCard() {
               </div>
 
               {/* Dotted metadata rows */}
-              <dl className="space-y-1.5 font-display text-[7px] uppercase tracking-[0.05em] text-[#0c0c0c] lg:text-[8px]">
-                <div className="flex items-baseline justify-between gap-2 border-b border-dotted border-[#0c0c0c]/45 pb-1">
+              <dl className="space-y-0.5 font-display text-[5px] uppercase tracking-[0.04em] text-[#0c0c0c] sm:space-y-1 sm:text-[6.5px] md:space-y-1.5 md:text-[7px] lg:text-[8px]">
+                <div className="flex items-baseline justify-between gap-1 border-b border-dotted border-[#0c0c0c]/45 pb-0.5 sm:gap-2 sm:pb-1">
                   <dt className="shrink-0 font-bold">Name</dt>
                   <dd className="truncate text-right font-medium text-[#0c0c0c]/85">{fullName}</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-2 border-b border-dotted border-[#0c0c0c]/45 pb-1">
+                <div className="flex items-baseline justify-between gap-1 border-b border-dotted border-[#0c0c0c]/45 pb-0.5 sm:gap-2 sm:pb-1">
                   <dt className="shrink-0 font-bold">Focus</dt>
                   <dd className="truncate text-right font-medium text-[#0c0c0c]/85">Web &amp; Design</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-2 border-b border-dotted border-[#0c0c0c]/45 pb-1">
+                <div className="hidden items-baseline justify-between gap-2 border-b border-dotted border-[#0c0c0c]/45 pb-1 sm:flex">
                   <dt className="shrink-0 font-bold">Venture</dt>
                   <dd className="truncate text-right font-medium text-[#0c0c0c]/85">Novica Labs</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-2 border-b border-dotted border-[#0c0c0c]/45 pb-1">
+                <div className="hidden items-baseline justify-between gap-2 border-b border-dotted border-[#0c0c0c]/45 pb-1 sm:flex">
                   <dt className="shrink-0 font-bold">Email</dt>
-                  <dd className="max-w-[100px] truncate text-right font-medium lowercase text-[#0c0c0c]/85 lg:max-w-[125px]">
+                  <dd className="max-w-[90px] truncate text-right font-medium lowercase text-[#0c0c0c]/85 md:max-w-[100px] lg:max-w-[125px]">
                     {email}
                   </dd>
                 </div>
@@ -618,7 +673,7 @@ export function FloatingIDCard() {
             {/* Subtle clear sleeve diagonal reflection */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[18px] bg-gradient-to-tr from-transparent via-white/[0.12] to-transparent lg:rounded-[20px]"
+              className="pointer-events-none absolute inset-0 rounded-[13px] bg-gradient-to-tr from-transparent via-white/[0.12] to-transparent sm:rounded-[16px] md:rounded-[18px] lg:rounded-[20px]"
             />
           </motion.div>
         </motion.button>

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import type { ProjectItem } from '../types/portfolio';
 import { SafeImage } from './SafeImage';
-import { EDITORIAL_EASE } from './PageTransition';
+import { EDITORIAL_EASE, SAFE_VIEWPORT } from './PageTransition';
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -17,7 +17,7 @@ export function ProjectCard({ project, index = 0 }: ProjectCardProps) {
       layout
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
+      viewport={SAFE_VIEWPORT}
       transition={{ duration: 0.44, delay: Math.min(index * 0.04, 0.2), ease: EDITORIAL_EASE }}
       className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-hairline bg-card transition-all duration-300 hover:-translate-y-1 hover:border-ink/55"
     >

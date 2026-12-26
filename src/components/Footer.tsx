@@ -30,8 +30,8 @@ export function Footer() {
 
   return (
     <footer className="border-t border-hairline bg-canvas">
-      <div className="mx-auto max-w-[1600px] px-5 py-16 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+      <div className="mx-auto max-w-[1600px] px-4 py-12 sm:px-8 sm:py-16 lg:px-10">
+        <div className="grid grid-cols-1 gap-9 sm:gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5">
             <Link
@@ -53,12 +53,12 @@ export function Footer() {
             <h2 className="font-display text-xs font-medium uppercase tracking-[0.16em] text-ink">
               Navigation
             </h2>
-            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
+            <ul className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-1">
               {FOOTER_LINKS.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="text-sm font-light text-muted transition-colors hover:text-ink"
+                    className="inline-flex min-h-[40px] items-center text-sm font-light text-muted transition-colors hover:text-ink"
                   >
                     {item.label}
                   </Link>
@@ -72,12 +72,12 @@ export function Footer() {
             <h2 className="font-display text-xs font-medium uppercase tracking-[0.16em] text-ink">
               Connect
             </h2>
-            <div className="mt-4 flex flex-col gap-3">
+            <div className="mt-3.5 flex flex-col gap-3">
               {email && (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <a
                     href={`mailto:${email}`}
-                    className="inline-flex items-center gap-2 text-sm font-light text-muted transition-colors hover:text-ink"
+                    className="inline-flex min-h-[40px] max-w-full items-center gap-2 text-sm font-light text-muted transition-colors hover:text-ink"
                   >
                     <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">{email}</span>
@@ -88,7 +88,7 @@ export function Footer() {
                         href={buildWhatsAppUrl(settings.whatsappNumber)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.06em] text-muted transition-colors hover:text-ink"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium uppercase tracking-[0.06em] text-muted transition-colors hover:text-ink"
                       >
                         <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" aria-hidden="true" />
                         WhatsApp
@@ -98,7 +98,7 @@ export function Footer() {
                 </div>
               )}
               {socials.length > 0 && (
-                <div className="mt-1 flex flex-wrap items-center gap-2">
+                <div className="mt-1 flex flex-wrap items-center gap-2.5">
                   {socials.map(({ label, url, icon: Icon }) => (
                     <a
                       key={label}
@@ -106,7 +106,7 @@ export function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-ink/60 hover:text-ink"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-ink/60 hover:text-ink"
                     >
                       <Icon className="h-4 w-4" />
                     </a>

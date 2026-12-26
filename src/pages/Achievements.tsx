@@ -4,7 +4,7 @@ import { Award, ExternalLink, X } from 'lucide-react';
 import { SectionTitle } from '../components/SectionTitle';
 import { SafeImage } from '../components/SafeImage';
 import { LoadingSpinner } from '../components/Loading';
-import { PageTransition, EDITORIAL_EASE } from '../components/PageTransition';
+import { PageTransition, EDITORIAL_EASE, SAFE_VIEWPORT } from '../components/PageTransition';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSEO } from '../hooks/useSEO';
 import { sanitizeUrl } from '../utils/urlHelpers';
@@ -29,8 +29,8 @@ export function Achievements() {
   }, []);
 
   return (
-    <PageTransition className="bg-canvas py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-12 sm:py-16 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionTitle
           as="h1"
           eyebrow="Recognition"
@@ -59,7 +59,7 @@ export function Achievements() {
                   key={item.id}
                   initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.16 }}
+                  viewport={SAFE_VIEWPORT}
                   transition={{ duration: 0.45, delay: Math.min(idx * 0.05, 0.24), ease: EDITORIAL_EASE }}
                   className="group flex flex-col overflow-hidden rounded-[24px] border border-hairline bg-card transition-all duration-300 hover:-translate-y-1 hover:border-ink/55"
                 >

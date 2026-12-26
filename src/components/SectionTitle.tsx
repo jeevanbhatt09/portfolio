@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { SAFE_VIEWPORT } from './PageTransition';
 
 interface SectionTitleProps {
   index?: string;
@@ -27,7 +28,7 @@ export function SectionTitle({
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={SAFE_VIEWPORT}
       transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
       className={isCenter ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}
     >
@@ -43,11 +44,11 @@ export function SectionTitle({
         )}
         <span>{eyebrow}</span>
       </p>
-      <HeadingTag className="hero-gradient-text mt-2.5 font-display text-[clamp(2.25rem,4.8vw,3.75rem)] font-black uppercase leading-[0.95] tracking-[-0.02em]">
+      <HeadingTag className="hero-gradient-text mt-2.5 font-display text-[clamp(1.85rem,7.2vw,3.75rem)] font-black uppercase leading-[0.95] tracking-[-0.02em]">
         {title}
       </HeadingTag>
       {copy && (
-        <p className="mt-3 text-base font-light leading-relaxed text-muted">{copy}</p>
+        <p className="mt-3 text-sm font-light leading-relaxed text-muted sm:text-base">{copy}</p>
       )}
     </motion.div>
   );

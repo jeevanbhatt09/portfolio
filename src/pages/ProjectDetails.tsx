@@ -62,11 +62,11 @@ export function ProjectDetails() {
         : [];
 
   return (
-    <PageTransition className="bg-canvas py-14 lg:py-20">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <PageTransition className="bg-canvas py-10 sm:py-14 lg:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Link
           to="/projects"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           All Projects
@@ -84,11 +84,11 @@ export function ProjectDetails() {
             )}
           </div>
 
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
             {project.title}
           </h1>
 
-          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted">
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:mt-5 sm:text-lg">
             {project.shortDescription}
           </p>
 
@@ -214,7 +214,7 @@ export function ProjectDetails() {
               <div className="border-t border-hairline pt-4">
                 <Link
                   to={`/contact?subject=${encodeURIComponent(`Question about ${project.title}`)}`}
-                  className="inline-flex w-full items-center justify-center rounded-full border border-hairline px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/60 hover:bg-surface"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-hairline px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/60 hover:bg-surface"
                 >
                   Discuss this project
                 </Link>
